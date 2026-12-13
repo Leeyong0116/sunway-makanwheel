@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BadgeCheck,
   Disc3,
   ShieldCheck,
   ShieldAlert,
@@ -16,7 +17,8 @@ import { useSpinEat } from "@/lib/store";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isVendor = pathname?.startsWith("/vendor");
-  const { student, trustTier, bookings, resetDemoData } = useSpinEat();
+  const { student, studentStats, trustTier, bookings, resetDemoData } =
+    useSpinEat();
   const [trustOpen, setTrustOpen] = useState(false);
 
   const activeBookingsCount = bookings.filter(
@@ -43,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-spin rounded-lg"
+            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-spin rounded-lg min-w-0"
           >
             <span
               className="w-7 h-7 rounded-full bg-spin text-white flex items-center justify-center shrink-0"
@@ -54,8 +56,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="font-display font-extrabold text-[17px] tracking-tight text-ink">
               SpinEat
             </span>
-            <span className="text-xs font-medium text-muted hidden xs:inline">
-              Sunway
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted truncate">
+              <span>Sunway</span>
+              {student.verified && (
+                <BadgeCheck
+                  className="w-3.5 h-3.5 text-trust shrink-0"
+                  aria-label={`Verified ${student.campus}`}
+                />
+              )}
             </span>
           </Link>
 
@@ -97,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setTrustOpen((v) => !v)}
             aria-expanded={trustOpen}
             aria-label={`Trust Score ${student.trustScore} out of 100`}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer ${trustTone}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer shrink-0 ${trustTone}`}
           >
             <TrustIcon className="w-3.5 h-3.5 shrink-0" />
             <span className="font-display font-bold tabular-nums text-[13px]">
@@ -116,11 +124,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="w-full max-w-[400px] rounded-2xl bg-surface border border-line p-5 shadow-lg"
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="font-display font-bold text-lg text-ink">
                   Trust Score {student.trustScore}/100
                 </p>
-                <p className="text-xs text-muted mt-0.5">
+                <p className="text-xs text-muted mt-0.5 truncate">
                   {student.name} ({student.email})
                 </p>
               </div>
@@ -132,6 +140,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-canvas border border-line px-2.5 py-2">
+                <p className="text-[11px] text-muted">Saved</p>
+                <p className="font-display font-bold text-sm text-ink tabular-nums">
+                  RM {studentStats.totalSavedRm.toFixed(2)}
+                </p>
+              </div>
+              <div className="rounded-xl bg-canvas border border-line px-2.5 py-2">
+                <p className="text-[11px] text-muted">Spots</p>
+                <p className="font-display font-bold text-sm text-ink tabular-nums">
+                  {studentStats.uniqueSpotsVisited}
+                </p>
+              </div>
+              <div className="rounded-xl bg-canvas border border-line px-2.5 py-2">
+                <p className="text-[11px] text-muted">Streak</p>
+                <p className="font-display font-bold text-sm text-trust tabular-nums">
+                  {studentStats.onTimeStreak}
+                </p>
+              </div>
             </div>
 
             <div className="mt-3 p-3 rounded-xl bg-canvas border border-line text-xs text-muted leading-relaxed">
@@ -161,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="text-xs font-semibold text-ink mb-2">
                 Recent activity
               </p>
-              <ul className="space-y-2 max-h-44 overflow-y-auto pr-1">
+              <ul className="space-y-2 max-h-40 overflow-y-auto pr-1">
                 {student.trustHistory.slice(0, 6).map((evt) => (
                   <li
                     key={evt.id}
@@ -193,15 +222,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-line flex items-center justify-between">
-              <span className="text-xs text-muted">{student.university}</span>
+            <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 text-xs text-muted truncate">
+                {student.verified && (
+                  <BadgeCheck className="w-3.5 h-3.5 text-trust shrink-0" />
+                )}
+                <span className="truncate">{student.campus}</span>
+              </span>
               <button
                 type="button"
                 onClick={() => {
                   resetDemoData();
                   setTrustOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset demo

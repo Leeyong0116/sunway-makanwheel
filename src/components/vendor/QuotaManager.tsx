@@ -1,8 +1,22 @@
 "use client";
 
-import React from "react";
-import { Minus, Plus, ChevronDown } from "lucide-react";
-import type { MealSlot, Vendor, VendorQuota } from "@/lib/types";
+import React, { useState } from "react";
+import {
+  Minus,
+  Plus,
+  ChevronDown,
+  Sparkles,
+  Shield,
+  PauseCircle,
+  Check,
+} from "lucide-react";
+import type {
+  MealSlot,
+  Vendor,
+  VendorOfferPatch,
+  VendorPreset,
+  VendorQuota,
+} from "@/lib/types";
 import { MEAL_SLOTS } from "@/lib/store";
 
 interface QuotaManagerProps {
@@ -15,6 +29,133 @@ interface QuotaManagerProps {
     slot: MealSlot,
     patch: Partial<VendorQuota>
   ) => void;
+  onApplyPreset: (vendorId: string, preset: VendorPreset) => void;
+  onUpdateOffer: (vendorId: string, patch: VendorOfferPatch) => void;
+}
+
+function VendorOfferEditor({
+  vendor,
+  onUpdateOffer,
+}: {
+  vendor: Vendor;
+  onUpdateOffer: (vendorId: string, patch: VendorOfferPatch) => void;
+}) {
+  const [signatureDish, setSignatureDish] = useState(vendor.signatureDish);
+  const [avgPriceRm, setAvgPriceRm] = useState(String(vendor.avgPriceRm));
+  const [offerNote, setOfferNote] = useState(vendor.offerNote);
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedPrice = Number(avgPriceRm);
+    onUpdateOffer(vendor.id, {
+      signatureDish: signatureDish.trim() || vendor.signatureDish,
+      avgPriceRm:
+        Number.isFinite(parsedPrice) && parsedPrice >= 5
+          ? parsedPrice
+          : vendor.avgPriceRm,
+      offerNote: offerNote.trim() || vendor.offerNote,
+    });
+    setSaved(true);
+  };
+
+  return (
+    <form
+      onSubmit={handleSave}
+      className="mt-5 pt-4 border-t border-line space-y-3"
+    >
+      <div>
+        <h3 className="font-display font-bold text-base text-ink">
+          Signature offer
+        </h3>
+        <p className="text-xs text-muted mt-0.5">
+          Shown on the student spin result and commitment sheet.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_92px] gap-2.5">
+        <div>
+          <label
+            htmlFor="offer-dish"
+            className="block text-xs font-medium text-muted mb-1"
+          >
+            Signature dish
+          </label>
+          <input
+            id="offer-dish"
+            type="text"
+            value={signatureDish}
+            onChange={(e) => {
+              setSignatureDish(e.target.value);
+              if (saved) setSaved(false);
+            }}
+            className="w-full h-9 rounded-xl bg-canvas border border-line px-3 text-xs font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-spin"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="offer-price"
+            className="block text-xs font-medium text-muted mb-1"
+          >
+            Price (RM)
+          </label>
+          <input
+            id="offer-price"
+            type="number"
+            min={5}
+            max={120}
+            step="0.5"
+            value={avgPriceRm}
+            onChange={(e) => {
+              setAvgPriceRm(e.target.value);
+              if (saved) setSaved(false);
+            }}
+            className="w-full h-9 rounded-xl bg-canvas border border-line px-3 text-xs font-semibold tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-spin"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="offer-note"
+          className="block text-xs font-medium text-muted mb-1"
+        >
+          Offer note
+        </label>
+        <input
+          id="offer-note"
+          type="text"
+          value={offerNote}
+          onChange={(e) => {
+            setOfferNote(e.target.value);
+            if (saved) setSaved(false);
+          }}
+          className="w-full h-9 rounded-xl bg-canvas border border-line px-3 text-xs font-medium text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-spin"
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        {saved ? (
+          <span
+            role="status"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-trust"
+          >
+            <Check className="w-3.5 h-3.5" />
+            Offer saved
+          </span>
+        ) : (
+          <span className="text-xs text-muted">Syncs immediately to /</span>
+        )}
+        <button
+          type="submit"
+          className="h-9 px-3.5 rounded-xl bg-ink hover:bg-ink/90 text-white text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Save offer
+        </button>
+      </div>
+    </form>
+  );
 }
 
 export function QuotaManager({
@@ -23,7 +164,11 @@ export function QuotaManager({
   onSelectVendor,
   activeMealSlot,
   onUpdateQuota,
+  onApplyPreset,
+  onUpdateOffer,
 }: QuotaManagerProps) {
+  const [presetMessage, setPresetMessage] = useState<string | null>(null);
+
   const managedVendor =
     selectedVendorId === "all"
       ? vendors[0]
@@ -32,12 +177,25 @@ export function QuotaManager({
   if (!managedVendor) return null;
 
   const handleToggle = (slot: MealSlot, currentEnabled: boolean) => {
+    setPresetMessage(null);
     onUpdateQuota(managedVendor.id, slot, { enabled: !currentEnabled });
   };
 
   const handleStep = (slot: MealSlot, currentTotal: number, delta: number) => {
+    setPresetMessage(null);
     const nextTotal = Math.max(0, Math.min(30, currentTotal + delta));
     onUpdateQuota(managedVendor.id, slot, { totalTables: nextTotal });
+  };
+
+  const handlePreset = (preset: VendorPreset) => {
+    onApplyPreset(managedVendor.id, preset);
+    if (preset === "boost-offpeak") {
+      setPresetMessage("Quiet hours boosted: Tea & Supper opened at 12 tables (20% off).");
+    } else if (preset === "cap-lunch") {
+      setPresetMessage("Lunch rush capped: 3 tables at up to 10% off.");
+    } else {
+      setPresetMessage("All 5 meal slots paused on the student wheel.");
+    }
   };
 
   return (
@@ -50,8 +208,7 @@ export function QuotaManager({
           Meal slot quotas
         </h2>
         <p className="text-xs sm:text-sm text-muted mt-0.5">
-          Toggle open slots and table limits. Changes update the student wheel
-          immediately.
+          Control margins in one tap. Changes update the student wheel live.
         </p>
       </div>
 
@@ -68,7 +225,10 @@ export function QuotaManager({
             <select
               id="quota-vendor-select"
               value={managedVendor.id}
-              onChange={(e) => onSelectVendor(e.target.value)}
+              onChange={(e) => {
+                setPresetMessage(null);
+                onSelectVendor(e.target.value);
+              }}
               className="w-full appearance-none rounded-xl bg-canvas border border-line pl-3 pr-8 py-2 text-xs font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-spin cursor-pointer"
             >
               {vendors.map((v) => (
@@ -85,6 +245,49 @@ export function QuotaManager({
         </div>
       )}
 
+      {/* Smart Margin Presets */}
+      <div className="mt-3.5">
+        <p className="text-xs font-medium text-muted mb-2">
+          Smart margin presets
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => handlePreset("boost-offpeak")}
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-line bg-canvas hover:bg-trust-soft hover:border-trust/30 hover:text-trust text-ink text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Boost quiet hours</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePreset("cap-lunch")}
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-line bg-canvas hover:bg-warn-soft hover:border-warn/30 hover:text-warn text-ink text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <Shield className="w-3.5 h-3.5 shrink-0" />
+            <span>Cap lunch rush</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePreset("pause-all")}
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-line bg-canvas hover:bg-spin-soft hover:border-spin/30 hover:text-spin text-ink text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <PauseCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>Pause all</span>
+          </button>
+        </div>
+
+        {presetMessage && (
+          <p
+            role="status"
+            className="mt-2 text-xs text-ink bg-canvas border border-line rounded-xl px-3 py-2"
+          >
+            {presetMessage}
+          </p>
+        )}
+      </div>
+
+      {/* 5 Meal Slot Toggles & Table Quotas */}
       <ul className="mt-4 divide-y divide-line">
         {MEAL_SLOTS.map((slot) => {
           const quota = managedVendor.quotas[slot.id];
@@ -97,7 +300,7 @@ export function QuotaManager({
               className="py-3.5 first:pt-1 last:pb-0 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`text-sm font-semibold ${
                       quota.enabled ? "text-ink" : "text-muted"
@@ -108,6 +311,11 @@ export function QuotaManager({
                   {isCurrent && (
                     <span className="px-2 py-0.5 rounded-full bg-spin-soft text-spin text-[11px] font-semibold">
                       Now
+                    </span>
+                  )}
+                  {quota.enabled && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-track text-muted text-[10px] font-semibold tabular-nums">
+                      Max {quota.maxDiscount}%
                     </span>
                   )}
                 </div>
@@ -181,6 +389,13 @@ export function QuotaManager({
           );
         })}
       </ul>
+
+      {/* Inline Signature Offer Editor */}
+      <VendorOfferEditor
+        key={managedVendor.id}
+        vendor={managedVendor}
+        onUpdateOffer={onUpdateOffer}
+      />
     </section>
   );
 }

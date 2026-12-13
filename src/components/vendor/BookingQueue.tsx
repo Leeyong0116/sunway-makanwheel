@@ -2,7 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, User, Users, Clock, AlertTriangle } from "lucide-react";
+import {
+  Check,
+  User,
+  Users,
+  Clock,
+  AlertTriangle,
+  RotateCcw,
+  CloudRain,
+} from "lucide-react";
 import type { Booking, BookingStatus } from "@/lib/types";
 import type { ActionResult } from "@/lib/store";
 import { MEAL_SLOTS } from "@/lib/store";
@@ -13,6 +21,7 @@ interface BookingQueueProps {
   hydrated: boolean;
   onConfirmArrival: (bookingId: string) => ActionResult;
   onMarkNoShow: (bookingId: string) => ActionResult;
+  onUndoNoShow: (bookingId: string) => ActionResult;
 }
 
 type StatusFilter = "all" | BookingStatus;
@@ -39,6 +48,7 @@ export function BookingQueue({
   hydrated,
   onConfirmArrival,
   onMarkNoShow,
+  onUndoNoShow,
 }: BookingQueueProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [notice, setNotice] = useState<string | null>(null);
@@ -72,6 +82,13 @@ export function BookingQueue({
     onMarkNoShow(booking.id);
     setNotice(
       `Marked ${booking.studentName} as no-show (-10 student trust applied).`
+    );
+  };
+
+  const handleUndoNoShow = (booking: Booking) => {
+    onUndoNoShow(booking.id);
+    setNotice(
+      `Forgave no-show for ${booking.studentName}. Restored +10 trust and marked checked in.`
     );
   };
 
@@ -112,7 +129,7 @@ export function BookingQueue({
             Booking queue
           </h2>
           <p className="text-xs sm:text-sm text-muted mt-0.5">
-            Confirm arrivals or flag no-shows in one tap.
+            Confirm arrivals, spot running-late pings, or forgive mistakes.
           </p>
         </div>
 
@@ -213,7 +230,23 @@ export function BookingQueue({
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-spin-soft text-spin font-display font-bold text-xs tabular-nums">
                       {booking.discountPercent}% off
                     </span>
+                    {booking.noShowUndone && booking.status === "checked-in" && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-track text-muted text-[11px] font-medium">
+                        No-show forgiven
+                      </span>
+                    )}
                   </div>
+
+                  {/* Running Late (+10m) Courtesy Ping Banner */}
+                  {booking.status === "active" && booking.latePingSent && (
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-warn-soft border border-warn/25 text-warn text-xs font-semibold">
+                      <CloudRain className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Running late (+10 min courtesy notified — student is on
+                        the way)
+                      </span>
+                    </div>
+                  )}
 
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                     {selectedVendorId === "all" && (
@@ -232,6 +265,9 @@ export function BookingQueue({
                         : "Solo (1)"}
                     </span>
                     <span>{getSlotLabel(booking.mealSlot)}</span>
+                    <span className="tabular-nums">
+                      {booking.etaMinutes}m ETA
+                    </span>
                     {hydrated && (
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-3.5 h-3.5" />
@@ -268,6 +304,20 @@ export function BookingQueue({
                   >
                     <AlertTriangle className="w-3.5 h-3.5" />
                     <span>Mark no-show (-10 trust)</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Humane forgiveness action for no-show bookings */}
+              {booking.status === "no-show" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleUndoNoShow(booking)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-trust-soft hover:border-trust/30 hover:text-trust text-ink text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Undo no-show (+10 trust)</span>
                   </button>
                 </div>
               )}

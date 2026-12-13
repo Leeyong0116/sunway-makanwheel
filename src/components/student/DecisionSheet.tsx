@@ -1,19 +1,25 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Clock, MapPin, Users, Utensils } from "lucide-react";
+import { Clock, MapPin, Navigation, Tag, Users, Utensils } from "lucide-react";
 import {
   getDiscountForAttempt,
   MEAL_SLOTS,
   useSpinEat,
 } from "@/lib/store";
-import type { DietaryTag, DiscountPercent } from "@/lib/types";
+import type { DietaryTag, DiscountPercent, EtaMinutes } from "@/lib/types";
 
 const DIETARY_LABELS: Record<DietaryTag, string> = {
   halal: "Halal",
   "pork-free": "Pork-free",
   vegetarian: "Vegetarian",
 };
+
+const ETA_OPTIONS: { value: EtaMinutes; label: string }[] = [
+  { value: 15, label: "15 min" },
+  { value: 30, label: "30 min" },
+  { value: 45, label: "45 min" },
+];
 
 export function DecisionSheet() {
   const {
@@ -27,6 +33,7 @@ export function DecisionSheet() {
   } = useSpinEat();
 
   const [secondsLeft, setSecondsLeft] = useState(60);
+  const [etaMinutes, setEtaMinutes] = useState<EtaMinutes>(30);
 
   const vendor = currentSession.currentResultVendorId
     ? vendors.find((v) => v.id === currentSession.currentResultVendorId) ?? null
@@ -45,9 +52,12 @@ export function DecisionSheet() {
       }
     };
 
-    updateRemaining();
+    const immediate = window.setTimeout(updateRemaining, 0);
     const interval = window.setInterval(updateRemaining, 250);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearTimeout(immediate);
+      window.clearInterval(interval);
+    };
   }, [vendor, expiresAt, rejectCurrentSpin]);
 
   if (!vendor) return null;
@@ -66,10 +76,9 @@ export function DecisionSheet() {
     student.trustScore
   );
 
-  const discountedPrice = (
-    vendor.signaturePriceRm *
-    (1 - effectiveDiscount / 100)
-  ).toFixed(2);
+  const savingsRm = vendor.signaturePriceRm * (effectiveDiscount / 100);
+  const discountedPrice = (vendor.signaturePriceRm - savingsRm).toFixed(2);
+  const savingsLabel = savingsRm.toFixed(2);
 
   const activeSlotMeta =
     MEAL_SLOTS.find((s) => s.id === activeMealSlot) ?? MEAL_SLOTS[1];
@@ -85,9 +94,9 @@ export function DecisionSheet() {
       aria-modal="true"
       aria-labelledby="decision-sheet-title"
     >
-      <div className="w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl bg-surface border border-line overflow-hidden">
+      <div className="w-full max-w-[460px] max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-surface border border-line">
         {/* 60s Progress Bar */}
-        <div className="h-1.5 w-full bg-track">
+        <div className="h-1.5 w-full bg-track sticky top-0 z-10">
           <div
             className={`h-full transition-all duration-300 ${
               timerUrgent
@@ -100,7 +109,7 @@ export function DecisionSheet() {
           />
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-4">
           {/* Top Bar: Locked Discount + Countdown */}
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-spin-soft text-spin font-display font-extrabold text-sm tabular-nums">
@@ -122,7 +131,7 @@ export function DecisionSheet() {
             </div>
           </div>
 
-          {/* Restaurant Identity */}
+          {/* Restaurant Identity & Campus Landmark */}
           <div className="space-y-2">
             <h2
               id="decision-sheet-title"
@@ -139,15 +148,16 @@ export function DecisionSheet() {
               <span className="px-2 py-0.5 rounded-full bg-canvas border border-line tabular-nums">
                 {vendor.distanceKm.toFixed(1)} km
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-canvas border border-line tabular-nums">
-                {vendor.walkMinutes <= 18
-                  ? `${vendor.walkMinutes} min walk`
-                  : "Short Grab"}
-              </span>
+              {vendor.campusLandmark && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-canvas border border-line text-ink">
+                  <Navigation className="w-3 h-3 text-muted" />
+                  {vendor.campusLandmark}
+                </span>
+              )}
             </div>
 
             {vendor.dietaryTags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {vendor.dietaryTags.map((tag) => (
                   <span
                     key={tag}
@@ -159,47 +169,93 @@ export function DecisionSheet() {
               </div>
             )}
 
-            <p className="text-xs text-muted leading-relaxed pt-1">
+            <p className="text-xs text-muted leading-relaxed pt-0.5">
               {vendor.vibeNote}
             </p>
           </div>
 
-          {/* Signature Dish & Discounted Estimate */}
-          <div className="rounded-2xl bg-canvas border border-line p-4 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-muted">
-                <Utensils className="w-3.5 h-3.5 shrink-0" />
-                <span>Signature pick</span>
+          {/* Signature Dish, Offer Note & Exact RM Savings */}
+          <div className="rounded-2xl bg-canvas border border-line p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs text-muted">
+                  <Utensils className="w-3.5 h-3.5 shrink-0" />
+                  <span>Signature pick</span>
+                </div>
+                <p className="font-semibold text-sm text-ink mt-1">
+                  {vendor.signatureDish}
+                </p>
+                <div className="flex items-center gap-1.5 text-xs text-muted mt-1">
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {filters.mode === "solo"
+                      ? "Solo table for 1"
+                      : `Squad table for ${filters.partySize}`}
+                  </span>
+                </div>
               </div>
-              <p className="font-semibold text-sm text-ink mt-1 truncate">
-                {vendor.signatureDish}
-              </p>
-              <div className="flex items-center gap-1.5 text-xs text-muted mt-1">
-                <Users className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {filters.mode === "solo"
-                    ? "Solo table for 1"
-                    : `Squad table for ${filters.partySize}`}
+
+              <div className="text-right shrink-0">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-trust-soft text-trust text-[11px] font-semibold tabular-nums mb-1">
+                  Save RM {savingsLabel}
                 </span>
+                <p className="font-display font-extrabold text-xl text-spin tabular-nums leading-tight">
+                  RM {discountedPrice}
+                </p>
+                <p className="text-[11px] text-muted tabular-nums mt-0.5">
+                  instead of{" "}
+                  <span className="line-through">
+                    RM {vendor.signaturePriceRm.toFixed(2)}
+                  </span>
+                </p>
               </div>
             </div>
 
-            <div className="text-right shrink-0">
-              <p className="text-xs text-muted line-through tabular-nums">
-                RM {vendor.signaturePriceRm.toFixed(2)}
-              </p>
-              <p className="font-display font-extrabold text-xl text-spin tabular-nums leading-tight">
-                RM {discountedPrice}
-              </p>
-              <p className="text-[11px] text-muted mt-0.5">Est. per pax</p>
+            {vendor.offerNote && (
+              <div className="pt-2.5 border-t border-line/70 flex items-center gap-1.5 text-xs text-ink">
+                <Tag className="w-3.5 h-3.5 text-trust shrink-0" />
+                <span>{vendor.offerNote}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Compact ETA Selector */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-semibold text-ink">
+              Arriving in
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Estimated arrival time"
+              className="inline-flex items-center p-0.5 rounded-full bg-track border border-line/80"
+            >
+              {ETA_OPTIONS.map((opt) => {
+                const active = etaMinutes === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setEtaMinutes(opt.value)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? "bg-surface text-ink shadow-xs"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Active-Voice Decision CTAs */}
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 pt-1">
             <button
               type="button"
-              onClick={() => acceptCurrentSpin()}
+              onClick={() => acceptCurrentSpin(etaMinutes)}
               className="w-full py-3.5 px-5 rounded-2xl bg-spin hover:bg-spin-hover active:scale-[0.99] text-white font-display font-bold text-base transition-all cursor-pointer"
             >
               Book table ({effectiveDiscount}% off)

@@ -4,10 +4,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
+  BellRing,
+  Check,
   CheckCircle2,
   Clock,
   ExternalLink,
   MapPin,
+  Share2,
   Store,
   Users,
   XCircle,
@@ -26,10 +29,12 @@ function formatMinutesSeconds(totalSec: number): string {
 }
 
 export function BookingTicket({ booking }: BookingTicketProps) {
-  const { vendors, cancelBooking } = useSpinEat();
+  const { vendors, cancelBooking, sendRunningLatePing } = useSpinEat();
   const [graceSecondsLeft, setGraceSecondsLeft] = useState(600);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [latePingError, setLatePingError] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [copiedWhatsapp, setCopiedWhatsapp] = useState(false);
 
   const vendor = vendors.find((v) => v.id === booking.vendorId);
   const slotMeta =
@@ -75,6 +80,26 @@ export function BookingTicket({ booking }: BookingTicketProps) {
       setCancelError(null);
       setConfirmingCancel(false);
     }
+  };
+
+  const handleRunningLate = () => {
+    const res = sendRunningLatePing(booking.id);
+    if (!res.ok) {
+      setLatePingError(res.error ?? "Unable to notify vendor right now.");
+    } else {
+      setLatePingError(null);
+    }
+  };
+
+  const handleCopyWhatsapp = async () => {
+    const msg = `SpinEat Sunway squad locked: ${booking.vendorName} (${booking.vendorArea}) with ${booking.discountPercent}% off for ${booking.partySize} pax. Arrive by ${arriveByLabel}. Check-in code: ${booking.checkInCode}`;
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch {
+      // Fallback for non-secure contexts
+    }
+    setCopiedWhatsapp(true);
+    window.setTimeout(() => setCopiedWhatsapp(false), 2200);
   };
 
   return (
@@ -164,15 +189,62 @@ export function BookingTicket({ booking }: BookingTicketProps) {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs text-muted">
-          <span className="inline-flex items-center gap-1 tabular-nums">
-            <Clock className="w-3.5 h-3.5" />
-            {arriveByLabel ? `Arrive by ${arriveByLabel}` : "Arrive within 45 min"}
+          <span className="inline-flex items-center gap-1 tabular-nums text-ink font-medium">
+            <Clock className="w-3.5 h-3.5 text-muted" />
+            {arriveByLabel
+              ? `Arrive by ${arriveByLabel}`
+              : `Arrive within ${booking.etaMinutes} min`}
           </span>
           <span className="tabular-nums">Ref {booking.id}</span>
         </div>
 
+        {/* Running Late (+10m) Humane Courtesy */}
+        <div className="w-full mt-4">
+          {booking.latePingSent ? (
+            <div className="rounded-2xl bg-trust-soft border border-trust/25 px-3.5 py-2.5 text-xs text-trust font-semibold flex items-center justify-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Vendor notified (+10 min grace, no trust penalty)</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleRunningLate}
+              className="w-full py-2.5 px-4 rounded-xl bg-warn-soft/70 hover:bg-warn-soft border border-warn/25 text-ink text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <BellRing className="w-3.5 h-3.5 text-warn" />
+              <span>Running late (+10m)</span>
+            </button>
+          )}
+          {latePingError && (
+            <p className="text-xs text-spin font-medium mt-1.5">
+              {latePingError}
+            </p>
+          )}
+        </div>
+
+        {/* Squad WhatsApp Invite Button */}
+        {booking.partySize > 1 && (
+          <button
+            type="button"
+            onClick={handleCopyWhatsapp}
+            className="w-full mt-2 py-2.5 px-4 rounded-xl bg-trust-soft hover:opacity-95 border border-trust/25 text-trust text-xs font-semibold transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            {copiedWhatsapp ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Copied WhatsApp invite</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Copy WhatsApp invite</span>
+              </>
+            )}
+          </button>
+        )}
+
         {/* Navigation & Vendor Demo Actions */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 mt-5">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
           {vendor && (
             <a
               href={vendor.mapsUrl}

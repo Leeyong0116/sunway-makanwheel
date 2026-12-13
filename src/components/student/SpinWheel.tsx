@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Lock, RotateCcw, ShieldAlert, Sparkles } from "lucide-react";
+import {
+  Lock,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { MEAL_SLOTS, useSpinEat } from "@/lib/store";
 import type { DiscountPercent, Vendor } from "@/lib/types";
 
@@ -55,6 +62,54 @@ function shortVendorName(name: string): string {
   return `${clean.slice(0, 12).trim()}…`;
 }
 
+function playWheelTick(ctx: AudioContext, progress: number) {
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    // Subtle pitch drop as the wheel slows down
+    const freq = 860 - progress * 240;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.024);
+
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.028);
+  } catch {
+    // Ignore audio context errors on restricted devices
+  }
+}
+
+function playLandingChime(ctx: AudioContext) {
+  try {
+    const now = ctx.currentTime;
+    const notes = [523.25, 783.99]; // Warm C5 -> G5
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.075;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.075, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+  } catch {
+    // Ignore audio context errors
+  }
+}
+
 export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
   const {
     activeMealSlot,
@@ -72,12 +127,22 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinDurationMs, setSpinDurationMs] = useState(3300);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
   const timerRef = useRef<number | null>(null);
+  const tickTimersRef = useRef<number[]>([]);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
+      }
+      tickTimersRef.current.forEach((id) => window.clearTimeout(id));
+      tickTimersRef.current = [];
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+        audioCtxRef.current = null;
       }
     };
   }, []);
@@ -89,7 +154,8 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
     trustTier === "warning" ? [10, 5, 5] : [20, 10, 5];
 
   const isCooldown = trustTier === "cooldown";
-  const isSlotLocked = currentSession.lockedOut && !currentSession.activeBookingId;
+  const isSlotLocked =
+    currentSession.lockedOut && !currentSession.activeBookingId;
   const hasPendingResult = Boolean(currentSession.currentResultVendorId);
   const isEmpty = !isCooldown && !isSlotLocked && eligibleVendors.length === 0;
 
@@ -123,6 +189,28 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
       }));
     }, [eligibleVendors]);
 
+  // Live estimated RM savings range for the active discount tier
+  const savingsRangeLabel = useMemo(() => {
+    if (!nextDiscount || eligibleVendors.length === 0) return null;
+    const multiplier = filters.mode === "squad" ? filters.partySize : 1;
+    const savings = eligibleVendors.map(
+      (v) => v.signaturePriceRm * (nextDiscount / 100) * multiplier
+    );
+    const minSave = Math.max(1, Math.floor(Math.min(...savings)));
+    const maxSave = Math.max(minSave, Math.ceil(Math.max(...savings)));
+    const attemptNum = Math.min(currentSession.attemptsUsed + 1, 3);
+    if (minSave === maxSave) {
+      return `Save ~RM${minSave} on Spin ${attemptNum}`;
+    }
+    return `Save ~RM${minSave}–RM${maxSave} on Spin ${attemptNum}`;
+  }, [
+    nextDiscount,
+    eligibleVendors,
+    filters.mode,
+    filters.partySize,
+    currentSession.attemptsUsed,
+  ]);
+
   const canSpin =
     !isSpinning &&
     !isCooldown &&
@@ -130,6 +218,22 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
     !hasPendingResult &&
     nextDiscount !== null &&
     wheelWedges.length > 0;
+
+  const getOrCreateAudioContext = (): AudioContext | null => {
+    if (typeof window === "undefined") return null;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume().catch(() => {});
+    }
+    return audioCtxRef.current;
+  };
 
   const handleSpin = () => {
     if (!canSpin) return;
@@ -141,7 +245,8 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
 
     // Slight organic offset inside the winning wedge
     const jitter = (Math.random() - 0.5) * sliceAngle * 0.36;
-    const desiredMod = (360 - ((wedgeCenterClockDeg + jitter) % 360) + 360) % 360;
+    const desiredMod =
+      (360 - ((wedgeCenterClockDeg + jitter) % 360) + 360) % 360;
     const currentMod = ((rotation % 360) + 360) % 360;
     const delta = (desiredMod - currentMod + 360) % 360;
     const fullTurns = 5 * 360;
@@ -155,8 +260,33 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
     setIsSpinning(true);
     setRotation((prev) => prev + fullTurns + delta);
 
+    // Clear any prior tick timers
+    tickTimersRef.current.forEach((id) => window.clearTimeout(id));
+    tickTimersRef.current = [];
+
+    // Schedule decelerating mechanical ticks & landing chime
+    if (soundEnabled && !prefersReduced) {
+      const ctx = getOrCreateAudioContext();
+      if (ctx) {
+        const totalTicks = 24;
+        for (let i = 0; i < totalTicks; i++) {
+          const progress = i / totalTicks;
+          // Cubic ease-out timing: fast early ticks, slower final ticks
+          const delayMs = Math.round(Math.pow(progress, 2.35) * (duration - 140));
+          const tid = window.setTimeout(() => {
+            playWheelTick(ctx, progress);
+          }, delayMs);
+          tickTimersRef.current.push(tid);
+        }
+      }
+    }
+
     timerRef.current = window.setTimeout(() => {
       setIsSpinning(false);
+      if (soundEnabled && !prefersReduced) {
+        const ctx = getOrCreateAudioContext();
+        if (ctx) playLandingChime(ctx);
+      }
       recordSpinResult(chosen.vendor.id);
     }, duration + 80);
   };
@@ -172,37 +302,58 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
   return (
     <section
       aria-label="Decaying discount spin wheel"
-      className="rounded-3xl bg-surface border border-line px-4 pt-5 pb-6 flex flex-col items-center text-center"
+      className="relative rounded-3xl bg-surface border border-line px-4 pt-5 pb-6 flex flex-col items-center text-center"
     >
-      {/* Decaying Discount Ladder */}
-      <div className="w-full max-w-[330px] flex items-center justify-between gap-2 mb-5">
-        {discountLadder.map((pct, idx) => {
-          const isUsed = idx < currentSession.attemptsUsed;
-          const isCurrent =
-            !isCooldown &&
-            !isSlotLocked &&
-            idx === currentSession.attemptsUsed;
+      {/* Top Row: Decaying Discount Ladder + Sound Toggle */}
+      <div className="w-full max-w-[348px] flex items-center gap-2 mb-5">
+        <div className="flex-1 flex items-center justify-between gap-2">
+          {discountLadder.map((pct, idx) => {
+            const isUsed = idx < currentSession.attemptsUsed;
+            const isCurrent =
+              !isCooldown &&
+              !isSlotLocked &&
+              idx === currentSession.attemptsUsed;
 
-          return (
-            <div
-              key={`${pct}-${idx}`}
-              className={`flex-1 rounded-2xl px-2.5 py-2 border transition-colors ${
-                isCurrent
-                  ? "bg-spin-soft border-spin/35 text-spin"
-                  : isUsed
-                  ? "bg-canvas border-line/70 text-muted/60 line-through"
-                  : "bg-canvas border-line/70 text-muted"
-              }`}
-            >
-              <p className="text-[11px] font-medium leading-none">
-                Spin {idx + 1}
-              </p>
-              <p className="font-display font-extrabold text-lg tabular-nums leading-tight mt-0.5">
-                {pct}%
-              </p>
-            </div>
-          );
-        })}
+            return (
+              <div
+                key={`${pct}-${idx}`}
+                className={`flex-1 rounded-2xl px-2 py-2 border transition-colors ${
+                  isCurrent
+                    ? "bg-spin-soft border-spin/35 text-spin"
+                    : isUsed
+                    ? "bg-canvas border-line/70 text-muted/60 line-through"
+                    : "bg-canvas border-line/70 text-muted"
+                }`}
+              >
+                <p className="text-[11px] font-medium leading-none">
+                  Spin {idx + 1}
+                </p>
+                <p className="font-display font-extrabold text-lg tabular-nums leading-tight mt-0.5">
+                  {pct}%
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSoundEnabled((v) => !v)}
+          aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? "Mute wheel sound" : "Enable wheel sound"}
+          title={soundEnabled ? "Sound on" : "Sound muted"}
+          className={`shrink-0 w-10 h-10 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer ${
+            soundEnabled
+              ? "bg-canvas border-line text-ink hover:border-ink/40"
+              : "bg-track border-line text-muted hover:text-ink"
+          }`}
+        >
+          {soundEnabled ? (
+            <Volume2 className="w-4 h-4" />
+          ) : (
+            <VolumeX className="w-4 h-4" />
+          )}
+        </button>
       </div>
 
       {/* Warning Tier Note (80-89) */}
@@ -441,15 +592,23 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
           </div>
         ) : (
           <>
-            <p className="text-xs text-muted">
-              <strong className="text-ink tabular-nums">
-                {eligibleVendors.length}
-              </strong>{" "}
-              {eligibleVendors.length === 1 ? "spot" : "spots"} open for{" "}
-              {filters.mode === "solo"
-                ? "Solo dining"
-                : `a squad of ${filters.partySize}`}
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span className="text-muted">
+                <strong className="text-ink tabular-nums">
+                  {eligibleVendors.length}
+                </strong>{" "}
+                {eligibleVendors.length === 1 ? "spot" : "spots"} open for{" "}
+                {filters.mode === "solo"
+                  ? "Solo dining"
+                  : `a squad of ${filters.partySize}`}
+              </span>
+              {savingsRangeLabel && (
+                <span className="px-2.5 py-0.5 rounded-full bg-trust-soft text-trust font-semibold tabular-nums">
+                  {savingsRangeLabel}
+                </span>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={handleSpin}

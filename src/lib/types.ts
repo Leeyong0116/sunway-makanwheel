@@ -21,6 +21,10 @@ export type TrustTier = "trusted" | "warning" | "cooldown";
 
 export type DiscountPercent = 20 | 10 | 5;
 
+export type EtaMinutes = 15 | 30 | 45;
+
+export type VendorPreset = "boost-offpeak" | "cap-lunch" | "pause-all";
+
 export interface VendorQuota {
   enabled: boolean;
   totalTables: number;
@@ -48,6 +52,8 @@ export interface Vendor {
   avgPriceRm: number;
   signatureDish: string;
   signaturePriceRm: number;
+  offerNote: string;
+  campusLandmark: string;
   soloFriendly: boolean;
   maxPartySize: number;
   vibeNote: string;
@@ -57,6 +63,27 @@ export interface Vendor {
   };
   mapsUrl: string;
   quotas: Record<MealSlot, VendorQuota>;
+}
+
+export interface NewVendorInput {
+  name: string;
+  area: SunwayArea;
+  address?: string;
+  distanceKm: number;
+  dietaryTags: DietaryTag[];
+  avgPriceRm: number;
+  signatureDish: string;
+  signaturePriceRm?: number;
+  offerNote?: string;
+  campusLandmark?: string;
+  maxPartySize?: number;
+}
+
+export interface VendorOfferPatch {
+  signatureDish?: string;
+  avgPriceRm?: number;
+  signaturePriceRm?: number;
+  offerNote?: string;
 }
 
 export interface SpinFilters {
@@ -95,6 +122,10 @@ export interface Booking {
   checkInCode: string;
   qrPayload: string;
   status: BookingStatus;
+  etaMinutes: EtaMinutes;
+  latePingSent?: boolean;
+  latePingAt?: number;
+  noShowUndone?: boolean;
   createdAt: number;
   graceCancelUntil: number;
   arriveBy: number;
@@ -113,8 +144,24 @@ export interface TrustEvent {
 export interface StudentProfile {
   name: string;
   email: string;
+  campus: string;
   university: string;
   verified: boolean;
   trustScore: number;
   trustHistory: TrustEvent[];
+}
+
+export interface StudentStats {
+  totalSavedRm: number;
+  uniqueSpotsVisited: number;
+  onTimeStreak: number;
+  totalCheckIns: number;
+}
+
+export interface VendorMetrics {
+  upcomingTables: number;
+  checkedInCount: number;
+  showUpRatePct: number;
+  estimatedRevenueRm: number;
+  seatsLeftForActiveSlot: number;
 }

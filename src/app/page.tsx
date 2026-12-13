@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Ticket } from "lucide-react";
+import { Compass, Flame, PiggyBank, Ticket } from "lucide-react";
 import { MEAL_SLOTS, useSpinEat } from "@/lib/store";
 import { ModeAndFiltersBar } from "@/components/student/ModeAndFiltersBar";
 import { SpinWheel } from "@/components/student/SpinWheel";
@@ -16,6 +16,7 @@ export default function StudentHomePage() {
     setActiveMealSlot,
     bookings,
     activeBooking,
+    studentStats,
   } = useSpinEat();
 
   const [trustOpen, setTrustOpen] = useState(false);
@@ -85,6 +86,45 @@ export default function StudentHomePage() {
       ) : (
         <SpinWheel onOpenTrust={() => setTrustOpen(true)} />
       )}
+
+      {/* Savings & Discovery Passport Strip */}
+      <section
+        aria-label="Savings and discovery passport"
+        className="grid grid-cols-3 gap-2"
+      >
+        <div className="rounded-2xl bg-surface border border-line px-3 py-2.5">
+          <div className="flex items-center gap-1 text-[11px] text-muted">
+            <PiggyBank className="w-3.5 h-3.5 text-trust shrink-0" />
+            <span>Saved</span>
+          </div>
+          <p className="font-display font-bold text-base text-ink tabular-nums mt-0.5">
+            RM {studentStats.totalSavedRm.toFixed(2)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-surface border border-line px-3 py-2.5">
+          <div className="flex items-center gap-1 text-[11px] text-muted">
+            <Compass className="w-3.5 h-3.5 text-muted shrink-0" />
+            <span>Sunway spots</span>
+          </div>
+          <p className="font-display font-bold text-base text-ink tabular-nums mt-0.5">
+            {studentStats.uniqueSpotsVisited}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-surface border border-line px-3 py-2.5">
+          <div className="flex items-center gap-1 text-[11px] text-muted">
+            <Flame className="w-3.5 h-3.5 text-spin shrink-0" />
+            <span>Streak</span>
+          </div>
+          <p className="font-display font-bold text-base text-ink tabular-nums mt-0.5">
+            {studentStats.onTimeStreak}{" "}
+            <span className="text-xs font-sans font-normal text-muted">
+              on time
+            </span>
+          </p>
+        </div>
+      </section>
 
       <TrustPanel
         open={trustOpen}
