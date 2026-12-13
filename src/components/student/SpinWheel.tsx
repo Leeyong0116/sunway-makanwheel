@@ -169,29 +169,11 @@ export function SpinWheel({
     ? [10, 5, 5]
     : [20, 10, 5];
 
+  // Build exact adaptive wheel wedges (1 to 10 segments, always spanning full 360°)
   const wheelWedges: { key: string; vendor: VendorDTO; label: string }[] =
     useMemo(() => {
       if (eligibleVendors.length === 0) return [];
-      const capped = eligibleVendors.slice(0, 10);
-      if (capped.length === 1) {
-        const only = capped[0];
-        return [0, 1, 2, 3].map((idx) => ({
-          key: `${only.id}-${idx}`,
-          vendor: only,
-          label: shortVendorName(only.name),
-        }));
-      }
-      if (capped.length === 2) {
-        return [0, 1, 2, 3].map((idx) => {
-          const v = capped[idx % 2];
-          return {
-            key: `${v.id}-${idx}`,
-            vendor: v,
-            label: shortVendorName(v.name),
-          };
-        });
-      }
-      return capped.map((v) => ({
+      return eligibleVendors.slice(0, 10).map((v) => ({
         key: v.id,
         vendor: v,
         label: shortVendorName(v.name),
@@ -261,13 +243,21 @@ export function SpinWheel({
     const targetIndex =
       foundIdx >= 0 ? foundIdx : Math.floor(Math.random() * wheelWedges.length);
 
-    const sliceAngle = 360 / wheelWedges.length;
-    const wedgeCenterClockDeg = (targetIndex + 0.5) * sliceAngle;
-    const jitter = (Math.random() - 0.5) * sliceAngle * 0.34;
-    const desiredMod =
-      (360 - ((wedgeCenterClockDeg + jitter) % 360) + 360) % 360;
+    const activeCount = wheelWedges.length;
     const currentMod = ((rotation % 360) + 360) % 360;
-    const delta = (desiredMod - currentMod + 360) % 360;
+    let delta = 0;
+
+    if (activeCount === 1) {
+      // Single-segment full circle: return cleanly to 12 o'clock upright label
+      delta = (360 - currentMod) % 360;
+    } else {
+      const wedgeSliceAngle = 360 / activeCount;
+      const wedgeCenterClockDeg = (targetIndex + 0.5) * wedgeSliceAngle;
+      const jitter = (Math.random() - 0.5) * wedgeSliceAngle * 0.34;
+      const desiredMod =
+        (360 - ((wedgeCenterClockDeg + jitter) % 360) + 360) % 360;
+      delta = (desiredMod - currentMod + 360) % 360;
+    }
     const fullTurns = 5 * 360;
 
     const duration = prefersReduced ? 60 : 3200;
@@ -299,8 +289,8 @@ export function SpinWheel({
     }, duration + 80);
   };
 
-  const wedgeCount = Math.max(wheelWedges.length, 6);
-  const sliceAngle = 360 / wedgeCount;
+  const segmentCount = wheelWedges.length;
+  const sliceAngle = segmentCount > 0 ? 360 / segmentCount : 60;
   const cx = 160;
   const cy = 160;
   const radius = 152;
@@ -412,73 +402,135 @@ export function SpinWheel({
                 role="img"
                 aria-label={`Spin wheel with ${eligibleVendors.length} Sunway restaurants`}
               >
-                {wheelWedges.length > 0
-                  ? wheelWedges.map((wedge, i) => {
-                      const startAngle = i * sliceAngle - 90;
-                      const endAngle = (i + 1) * sliceAngle - 90;
-                      const midAngle = startAngle + sliceAngle / 2;
-                      const fill =
-                        i % 3 === 0
-                          ? "var(--bg-page)"
-                          : i % 3 === 1
-                          ? "var(--bg-band)"
-                          : "var(--bg-band-alt)";
-                      const textColor =
-                        i % 3 === 2
-                          ? "var(--accent)"
-                          : "var(--fg-primary)";
-                      const labelPos = polarToCartesian(
-                        cx,
-                        cy,
-                        radius * 0.66,
-                        midAngle
-                      );
+                {segmentCount === 1 ? (
+                  <g key={wheelWedges[0].key}>
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={radius}
+                      fill="var(--bg-band)"
+                      stroke="var(--border-hairline)"
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1={cx}
+                      y1={cy - radius}
+                      x2={cx}
+                      y2={cy - 48}
+                      stroke="var(--accent)"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 3"
+                      opacity="0.5"
+                    />
+                    <text
+                      x={cx}
+                      y={cy - radius * 0.62}
+                      fill="var(--fg-primary)"
+                      fontSize="13"
+                      fontWeight="600"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      className="select-none"
+                    >
+                      {wheelWedges[0].label}
+                    </text>
+                  </g>
+                ) : segmentCount >= 2 ? (
+                  wheelWedges.map((wedge, i) => {
+                    const startAngle = i * sliceAngle - 90;
+                    const endAngle = (i + 1) * sliceAngle - 90;
+                    const midAngle = startAngle + sliceAngle / 2;
 
-                      return (
-                        <g key={wedge.key}>
-                          <path
-                            d={describeWedge(
-                              cx,
-                              cy,
-                              radius,
-                              startAngle,
-                              endAngle
-                            )}
-                            fill={fill}
-                            stroke="var(--border-hairline)"
-                            strokeWidth="1"
-                          />
-                          <text
-                            x={labelPos.x}
-                            y={labelPos.y}
-                            fill={textColor}
-                            fontSize={wheelWedges.length > 7 ? "9.5" : "10.5"}
-                            fontWeight="500"
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            transform={`rotate(${midAngle}, ${labelPos.x}, ${labelPos.y})`}
-                            className="select-none"
-                          >
-                            {wedge.label}
-                          </text>
-                        </g>
-                      );
-                    })
-                  : Array.from({ length: 6 }).map((_, i) => {
-                      const startAngle = i * 60 - 90;
-                      const endAngle = (i + 1) * 60 - 90;
-                      return (
+                    // Prevent last wedge from matching wedge 0 fill color
+                    let colorBucket = i % 3;
+                    if (segmentCount === 2) {
+                      colorBucket = i % 2;
+                    } else if (i === segmentCount - 1 && colorBucket === 0) {
+                      colorBucket = 1;
+                    }
+
+                    const fill =
+                      colorBucket === 0
+                        ? "var(--bg-page)"
+                        : colorBucket === 1
+                        ? "var(--bg-band)"
+                        : "var(--bg-band-alt)";
+                    const textColor =
+                      colorBucket === 2
+                        ? "var(--accent)"
+                        : "var(--fg-primary)";
+
+                    const labelRadiusFactor =
+                      segmentCount === 2
+                        ? 0.58
+                        : segmentCount <= 4
+                        ? 0.62
+                        : segmentCount <= 7
+                        ? 0.65
+                        : 0.67;
+                    const fontSize =
+                      segmentCount === 2
+                        ? "12"
+                        : segmentCount <= 4
+                        ? "11.5"
+                        : segmentCount <= 7
+                        ? "10.5"
+                        : "9.5";
+
+                    const labelPos = polarToCartesian(
+                      cx,
+                      cy,
+                      radius * labelRadiusFactor,
+                      midAngle
+                    );
+
+                    return (
+                      <g key={wedge.key}>
                         <path
-                          key={i}
-                          d={describeWedge(cx, cy, radius, startAngle, endAngle)}
-                          fill={
-                            i % 2 === 0 ? "var(--bg-page)" : "var(--bg-band)"
-                          }
+                          d={describeWedge(
+                            cx,
+                            cy,
+                            radius,
+                            startAngle,
+                            endAngle
+                          )}
+                          fill={fill}
                           stroke="var(--border-hairline)"
                           strokeWidth="1"
                         />
-                      );
-                    })}
+                        <text
+                          x={labelPos.x}
+                          y={labelPos.y}
+                          fill={textColor}
+                          fontSize={fontSize}
+                          fontWeight="500"
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          transform={`rotate(${midAngle}, ${labelPos.x}, ${labelPos.y})`}
+                          className="select-none"
+                        >
+                          {wedge.label}
+                        </text>
+                      </g>
+                    );
+                  })
+                ) : (
+                  Array.from({ length: 6 }).map((_, i) => {
+                    const startAngle = i * 60 - 90;
+                    const endAngle = (i + 1) * 60 - 90;
+                    return (
+                      <path
+                        key={i}
+                        d={describeWedge(cx, cy, radius, startAngle, endAngle)}
+                        fill={
+                          i % 2 === 0 ? "var(--bg-page)" : "var(--bg-band)"
+                        }
+                        stroke="var(--border-hairline)"
+                        strokeWidth="1"
+                      />
+                    );
+                  })
+                )}
               </svg>
             </div>
           </div>
