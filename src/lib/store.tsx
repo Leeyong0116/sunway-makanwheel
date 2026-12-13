@@ -232,27 +232,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate from localStorage on client mount
   useEffect(() => {
-    setActiveMealSlot(getCurrentMealSlot());
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<PersistedState>;
-        setState((prev) => ({
-          ...prev,
-          ...parsed,
-          vendors:
-            Array.isArray(parsed.vendors) && parsed.vendors.length > 0
-              ? parsed.vendors
-              : prev.vendors,
-          sessions: parsed.sessions
-            ? { ...createInitialSessions(), ...parsed.sessions }
-            : prev.sessions,
-        }));
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setActiveMealSlot(getCurrentMealSlot());
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<PersistedState>;
+          setState((prev) => ({
+            ...prev,
+            ...parsed,
+            vendors:
+              Array.isArray(parsed.vendors) && parsed.vendors.length > 0
+                ? parsed.vendors
+                : prev.vendors,
+            sessions: parsed.sessions
+              ? { ...createInitialSessions(), ...parsed.sessions }
+              : prev.sessions,
+          }));
+        }
+      } catch {
+        // Ignore malformed storage and keep defaults
       }
-    } catch {
-      // Ignore malformed storage and keep defaults
-    }
-    setHydrated(true);
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Persist to localStorage whenever state changes after hydration
