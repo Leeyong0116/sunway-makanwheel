@@ -108,16 +108,16 @@ export function UserTrustBand({
   return (
     <section
       aria-label="User and trust governance"
-      className="w-full min-w-0 overflow-x-hidden bg-band text-paper border-b border-white/10"
+      className="w-full min-w-0 overflow-x-hidden bg-ds-canvas-night-elevated text-ds-on-dark border-b border-ds-hairline-dark"
     >
-      <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 py-12">
+      <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 py-14">
         {/* Section Header & Dropdown Filter Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-ds-hairline-dark">
           <div>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-paper">
+            <h2 className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-on-dark">
               User &amp; Trust Governance
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1.5 text-sm text-ds-shade-40">
               Showing {filteredUsers.length} of {users.length} accounts. Every
               adjustment writes an entry to the Audit Log.
             </p>
@@ -160,7 +160,7 @@ export function UserTrustBand({
         <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10 text-xs font-semibold text-muted">
+              <tr className="border-b border-ds-hairline-dark text-xs font-medium text-ds-shade-40">
                 <th className="py-3.5 pr-4">Account</th>
                 <th className="py-3.5 px-4">Role</th>
                 <th className="py-3.5 px-4 text-right">Bookings</th>
@@ -168,12 +168,12 @@ export function UserTrustBand({
                 <th className="py-3.5 pl-4">Trust adjustment</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-sm">
+            <tbody className="divide-y divide-ds-hairline-dark text-sm">
               {filteredUsers.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="py-10 text-center text-sm text-muted"
+                    className="py-10 text-center text-sm text-ds-shade-40"
                   >
                     No accounts match the selected filters.
                   </td>
@@ -183,9 +183,9 @@ export function UserTrustBand({
                   const isBusy = busyUserId === user.id;
                   const trustColor =
                     user.trustScore >= 90
-                      ? "text-lime"
+                      ? "text-ds-aloe-10"
                       : user.trustScore >= 80
-                      ? "text-paper"
+                      ? "text-ds-on-dark"
                       : "text-danger";
 
                   const hasCooldown = Boolean(
@@ -196,28 +196,30 @@ export function UserTrustBand({
                   return (
                     <tr
                       key={user.id}
-                      className="hover:bg-band-alt/70 transition-colors"
+                      className="hover:bg-ds-surface-elevated-dark/50 transition-colors"
                     >
                       <td className="py-4 pr-4 align-top">
-                        <p className="font-semibold text-paper">{user.name}</p>
-                        <p className="text-xs text-muted mt-0.5">
+                        <p className="font-medium text-ds-on-dark">
+                          {user.name}
+                        </p>
+                        <p className="text-xs text-ds-shade-40 mt-0.5">
                           {user.email}
                         </p>
-                        <p className="text-xs text-muted mt-0.5">
+                        <p className="text-xs text-ds-link-cool-1 mt-0.5">
                           {user.vendorName ? user.vendorName : user.campus}
                         </p>
                       </td>
                       <td className="py-4 px-4 align-top whitespace-nowrap">
-                        <span className="text-xs font-semibold text-paper">
+                        <span className="text-xs font-medium text-ds-on-dark">
                           {user.role}
                         </span>
                       </td>
-                      <td className="py-4 px-4 align-top text-right tabular-nums text-muted">
+                      <td className="py-4 px-4 align-top text-right tabular-nums text-ds-shade-40">
                         {user.bookingsCount}
                       </td>
                       <td className="py-4 px-4 align-top text-right whitespace-nowrap">
                         <span
-                          className={`font-display font-bold text-lg tabular-nums ${trustColor}`}
+                          className={`font-display font-light display-thin text-2xl tabular-nums ${trustColor}`}
                         >
                           {user.trustScore}
                         </span>
@@ -283,7 +285,7 @@ export function UserTrustBand({
                               isBusy || !(selectedActions[user.id] ?? "")
                             }
                             onClick={() => handleApplyTrustAction(user)}
-                            className="px-3.5 py-2 bg-lime text-void text-xs font-bold rounded-[2px] hover:bg-lime-hover transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="px-3.5 py-2 bg-ds-aloe-10 text-ds-primary text-xs font-medium rounded-[2px] hover:bg-ds-pistachio-10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
                           >
                             {isBusy ? "Saving..." : "Apply"}
                           </button>

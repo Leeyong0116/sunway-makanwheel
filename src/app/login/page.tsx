@@ -5,18 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Disc3 } from "lucide-react";
 
-const DEMO_ACCOUNTS: Record<string, { email: string; password: string }> = {
+const DEMO_ACCOUNTS: Record<string, { email: string; password: string; label: string }> = {
   student: {
     email: "student@imail.sunway.edu.my",
     password: "Sunway123!",
+    label: "Student demo loaded",
   },
   vendor: {
     email: "vendor@sunwaygeo.my",
     password: "Vendor123!",
+    label: "Vendor demo loaded",
   },
   admin: {
     email: "admin@makanwheel.my",
     password: "Admin123!",
+    label: "Admin demo loaded",
   },
 };
 
@@ -25,6 +28,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [demoRole, setDemoRole] = useState("");
+  const [demoNotice, setDemoNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,7 +38,10 @@ export default function LoginPage() {
     if (creds) {
       setEmail(creds.email);
       setPassword(creds.password);
+      setDemoNotice(creds.label);
       setError(null);
+    } else {
+      setDemoNotice(null);
     }
   };
 
@@ -77,53 +84,55 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2">
-      {/* Left: Midnight Bistro Editorial Band */}
-      <section className="bg-void text-paper px-6 py-10 sm:px-12 sm:py-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+      {/* Left: Pure Black Cinematic Night Band */}
+      <section className="bg-ds-canvas-night text-ds-on-dark px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-ds-hairline-dark">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-7 h-7 bg-lime text-void flex items-center justify-center shrink-0"
+            className="w-7 h-7 bg-ds-aloe-10 text-ds-primary flex items-center justify-center shrink-0 rounded-[2px]"
             aria-hidden="true"
           >
             <Disc3 className="w-4 h-4" />
           </span>
-          <span className="font-display font-extrabold text-lg tracking-tight text-paper">
+          <span className="font-display font-medium text-base tracking-tight text-ds-on-dark">
             SpinEat Sunway
           </span>
         </div>
 
-        <div className="my-12 lg:my-0 max-w-md">
-          <div className="w-12 h-1 bg-lime mb-6" aria-hidden="true" />
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl leading-[1.06] tracking-tight text-paper">
+        <div className="my-14 lg:my-0 max-w-lg">
+          <div className="w-10 h-px bg-ds-aloe-10 mb-7" aria-hidden="true" />
+          <h1 className="font-display font-light display-thin text-4xl sm:text-5xl lg:text-[54px] leading-[1.06] text-ds-on-dark">
             No idea what to eat. Spin once. Lock 20% off.
           </h1>
-          <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+          <p className="mt-6 text-sm sm:text-base font-light text-ds-shade-40 leading-relaxed max-w-md">
             Built for Bandar Sunway students between lectures. Trade endless
             scrolling for a decaying discount wheel, instant table lock, and
             one-scan check-in.
           </p>
         </div>
 
-        <div className="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-muted">
+        <div className="pt-6 border-t border-ds-hairline-dark flex items-center justify-between text-xs text-ds-link-cool-1">
           <span>Sunway Geo / PJS 11 / SS15 / USJ</span>
-          <span className="text-lime font-display font-bold">20% / 10% / 5%</span>
+          <span className="text-ds-aloe-10 font-medium tabular-nums">
+            20% / 10% / 5%
+          </span>
         </div>
       </section>
 
-      {/* Right: Stark Paper Form Band */}
-      <section className="bg-paper text-void px-6 py-10 sm:px-12 sm:py-14 flex flex-col justify-center">
+      {/* Right: Warm Cream Editorial Auth Band */}
+      <section className="bg-ds-canvas-cream text-ds-ink px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
         <div className="w-full max-w-sm mx-auto">
-          <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-void">
+          <h2 className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-ink">
             Sign in
           </h2>
-          <p className="mt-1.5 text-sm text-[#5A5E66]">
+          <p className="mt-2 text-sm text-ds-shade-60">
             Use your campus, vendor, or admin account.
           </p>
 
           {/* Discreet Demo Credentials Dropdown */}
-          <div className="mt-6 pb-6 border-b border-black/12">
+          <div className="mt-7 pb-6 border-b border-ds-hairline-light">
             <label
               htmlFor="demo-credentials"
-              className="block text-xs font-semibold text-void mb-2"
+              className="block text-xs font-medium text-ds-shade-70 mb-2"
             >
               Fill demo credentials
             </label>
@@ -140,13 +149,18 @@ export default function LoginPage() {
               <option value="vendor">Vendor (vendor@sunwaygeo.my)</option>
               <option value="admin">Admin (admin@makanwheel.my)</option>
             </select>
+            {demoNotice && (
+              <p className="mt-2.5 px-3 py-1.5 bg-ds-aloe-10 text-ds-ink text-xs font-medium">
+                {demoNotice} — click Sign in to continue.
+              </p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="login-email"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Email
               </label>
@@ -165,7 +179,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Password
               </label>
@@ -184,7 +198,7 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 border border-danger bg-danger/5 text-danger text-xs font-medium"
+                className="px-3.5 py-2.5 border border-danger bg-ds-canvas-light text-danger text-xs font-medium"
               >
                 {error}
               </div>
@@ -193,17 +207,17 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 bg-void text-paper font-display font-bold text-sm tracking-tight rounded-[2px] hover:bg-[#222222] transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full py-3 px-4 bg-ds-primary text-ds-on-primary font-medium text-sm tracking-tight rounded-[2px] hover:bg-ds-shade-70 transition-colors cursor-pointer disabled:opacity-50"
             >
               {submitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <p className="mt-6 text-xs text-[#5A5E66]">
+          <p className="mt-7 text-xs text-ds-shade-60">
             New to SpinEat Sunway?{" "}
             <Link
               href="/register"
-              className="font-semibold text-void underline underline-offset-4 hover:text-black"
+              className="font-medium text-ds-ink underline underline-offset-4 hover:text-ds-shade-60"
             >
               Create an account
             </Link>

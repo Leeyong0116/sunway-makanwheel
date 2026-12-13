@@ -175,15 +175,15 @@ export default function AdminConsolePage() {
 
   if (accessDenied) {
     return (
-      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center">
+      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
         <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-20">
-          <p className="font-display font-extrabold text-6xl sm:text-7xl text-danger tabular-nums">
+          <p className="font-display font-light display-thin text-6xl sm:text-7xl text-danger tabular-nums">
             403
           </p>
-          <h1 className="mt-4 font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-paper">
+          <h1 className="mt-4 font-display font-light display-thin text-3xl sm:text-5xl text-ds-on-dark">
             Access Denied
           </h1>
-          <p className="mt-3 text-sm text-muted max-w-md">
+          <p className="mt-3 text-sm text-ds-shade-40 max-w-md">
             This console is restricted to SpinEat Sunway platform
             administrators. Sign in with an Admin account or return to the
             student Spin stage.
@@ -191,13 +191,13 @@ export default function AdminConsolePage() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/"
-              className="px-5 py-2.5 bg-lime text-void text-sm font-bold rounded-[2px] hover:bg-lime-hover transition-colors"
+              className="px-5 py-2.5 bg-ds-aloe-10 text-ds-primary text-sm font-medium rounded-[2px] hover:bg-ds-pistachio-10 transition-colors"
             >
               Back to Spin
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2.5 border border-white/20 text-paper text-sm font-semibold rounded-[2px] hover:border-paper transition-colors"
+              className="px-5 py-2.5 border border-ds-hairline-dark text-ds-on-dark text-sm font-medium rounded-[2px] hover:border-ds-on-dark transition-colors"
             >
               Sign in as Admin
             </Link>
@@ -209,12 +209,12 @@ export default function AdminConsolePage() {
 
   if (loading && !overview) {
     return (
-      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center">
+      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
         <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-20">
-          <p className="font-display font-bold text-xl text-paper">
+          <p className="font-display font-light display-thin text-2xl text-ds-on-dark">
             Loading Admin Console
           </p>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm text-ds-shade-40">
             Fetching live platform metrics, vendors, accounts, and audit logs.
           </p>
         </div>
@@ -230,11 +230,11 @@ export default function AdminConsolePage() {
           role="status"
           className={`w-full border-b ${
             feedback.type === "error"
-              ? "bg-danger text-paper border-danger"
-              : "bg-lime text-void border-lime"
+              ? "bg-danger text-ds-on-dark border-danger"
+              : "bg-ds-aloe-10 text-ds-primary border-ds-aloe-10"
           }`}
         >
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-xs font-semibold">
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-xs font-medium">
             <span>{feedback.text}</span>
             <button
               type="button"

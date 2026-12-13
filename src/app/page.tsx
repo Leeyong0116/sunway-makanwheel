@@ -254,22 +254,24 @@ export default function StudentHomePage() {
   // Loading Band
   if (loading) {
     return (
-      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center justify-center px-5">
-        <p className="text-sm text-muted">Loading Bandar Sunway tables...</p>
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center justify-center px-5">
+        <p className="text-sm text-ds-shade-40">
+          Loading Bandar Sunway tables...
+        </p>
       </div>
     );
   }
 
-  // Unauthenticated Full-Screen Midnight Bistro Landing Stage
+  // Unauthenticated Full-Screen Two-Track Landing Stage
   if (unauthenticated || !bootstrap) {
     return (
       <div className="w-full">
-        <section className="w-full bg-void text-paper min-h-[calc(100vh-3.5rem)] flex flex-col justify-between border-b border-white/10">
+        <section className="w-full bg-ds-canvas-night text-ds-on-dark min-h-[calc(100vh-3.5rem)] flex flex-col justify-between border-b border-ds-hairline-dark">
           <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-16 sm:py-24 flex-1 flex flex-col justify-center">
-            <h1 className="font-display font-extrabold text-5xl sm:text-7xl lg:text-8xl tracking-tight leading-[0.98] max-w-[14ch]">
+            <h1 className="font-display font-light display-thin text-5xl sm:text-7xl lg:text-8xl leading-[1.01] max-w-[14ch]">
               Spin for dinner. Lock 20% off in Sunway.
             </h1>
-            <p className="text-base sm:text-lg text-muted max-w-[46ch] mt-6 leading-relaxed">
+            <p className="text-base sm:text-lg text-ds-shade-40 max-w-[46ch] mt-6 leading-relaxed">
               Stop scrolling menus between lectures. Spin once for a verified
               Bandar Sunway table at 20% off, decide in 60 seconds, and show
               your QR code at the counter.
@@ -278,45 +280,45 @@ export default function StudentHomePage() {
             <div className="flex flex-wrap items-center gap-3 mt-10">
               <Link
                 href="/login"
-                className="px-7 py-4 bg-lime hover:bg-lime-hover text-void font-display font-extrabold text-base rounded-[2px] transition-colors"
+                className="px-7 py-4 bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink font-medium text-base rounded-[2px] transition-colors"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="px-7 py-4 bg-void border border-white/25 hover:border-white/60 text-paper font-semibold text-base rounded-[2px] transition-colors"
+                className="px-7 py-4 bg-ds-canvas-night border border-ds-hairline-dark hover:border-ds-link-cool-1 text-ds-on-dark font-normal text-base rounded-[2px] transition-colors"
               >
                 Create account
               </Link>
             </div>
           </div>
 
-          {/* 3-Column Pure White Mechanics Band */}
-          <div className="w-full bg-paper text-void border-t border-black/12">
+          {/* 3-Column Editorial Cream Mechanics Band */}
+          <div className="w-full bg-ds-canvas-cream text-ds-ink border-t border-ds-hairline-light">
             <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3">
-              <div className="py-8 md:pr-8 border-b md:border-b-0 md:border-r border-black/12">
-                <p className="font-display font-extrabold text-2xl">
+              <div className="py-8 md:pr-8 border-b md:border-b-0 md:border-r border-ds-hairline-light">
+                <p className="font-display font-light display-thin text-2xl sm:text-3xl">
                   20% to 10% to 5%
                 </p>
-                <p className="text-sm text-void/70 mt-2 leading-relaxed">
+                <p className="text-sm text-ds-shade-60 mt-2 leading-relaxed">
                   First spin unlocks the biggest student discount. Passing
                   removes that shop and steps down your next tier.
                 </p>
               </div>
-              <div className="py-8 md:px-8 border-b md:border-b-0 md:border-r border-black/12">
-                <p className="font-display font-extrabold text-2xl">
+              <div className="py-8 md:px-8 border-b md:border-b-0 md:border-r border-ds-hairline-light">
+                <p className="font-display font-light display-thin text-2xl sm:text-3xl">
                   60-second lock
                 </p>
-                <p className="text-sm text-void/70 mt-2 leading-relaxed">
+                <p className="text-sm text-ds-shade-60 mt-2 leading-relaxed">
                   Pick your ETA (15, 30, or 45 min), lock a Solo or Squad table,
                   and ping +10 min grace if class runs late.
                 </p>
               </div>
               <div className="py-8 md:pl-8">
-                <p className="font-display font-extrabold text-2xl">
+                <p className="font-display font-light display-thin text-2xl sm:text-3xl">
                   Trust Score 100
                 </p>
-                <p className="text-sm text-void/70 mt-2 leading-relaxed">
+                <p className="text-sm text-ds-shade-60 mt-2 leading-relaxed">
                   Verify arrival with your QR or 4-digit code to protect your
                   20% tier across Sunway Geo, SS15, PJS 11, and USJ.
                 </p>
@@ -375,9 +377,9 @@ export default function StudentHomePage() {
       />
 
       {otherSlotActiveBooking && (
-        <div className="w-full bg-lime text-void border-b border-black/15">
+        <div className="w-full bg-ds-aloe-10 text-ds-ink border-b border-black/15">
           <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-4">
-            <p className="text-xs sm:text-sm font-bold truncate">
+            <p className="text-xs sm:text-sm font-medium truncate">
               Active {otherSlotLabel} table locked at{" "}
               {otherSlotActiveBooking.vendorName} (
               {otherSlotActiveBooking.discountPercent}% off)
@@ -385,7 +387,7 @@ export default function StudentHomePage() {
             <button
               type="button"
               onClick={() => setMealSlot(otherSlotActiveBooking.mealSlot)}
-              className="shrink-0 px-3.5 py-1.5 bg-void text-lime text-xs font-bold rounded-[2px] cursor-pointer"
+              className="shrink-0 px-3.5 py-1.5 bg-ds-primary text-ds-on-primary text-xs font-medium rounded-[2px] cursor-pointer"
             >
               View pass
             </button>

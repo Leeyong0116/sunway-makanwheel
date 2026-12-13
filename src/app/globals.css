@@ -1,17 +1,18 @@
 @import "tailwindcss";
+@import "./design-tokens.css";
 
 :root {
-  /* Theme A — Midnight Bistro Core Tokens */
-  --bg-void: #0E0E0E;
-  --bg-band: #161616;
-  --bg-band-alt: #1E1E1E;
-  --bg-paper: #FFFFFF;
-  --accent-lime: #C8FF2E;
-  --accent-lime-hover: #B5EB20;
-  --ink-muted: #8E9299;
-  --accent-danger: #FF3B30;
-  --hairline-dark: rgba(255, 255, 255, 0.10);
-  --hairline-light: rgba(14, 14, 14, 0.12);
+  /* Semantic mappings onto Shopify two-track palette */
+  --bg-void: #000000;
+  --bg-band: #0a0a0a;
+  --bg-band-alt: #1e2c31;
+  --bg-paper: #fbfbf5;
+  --accent-lime: #c1fbd4;
+  --accent-lime-hover: #d4f9e0;
+  --ink-muted: #a1a1aa;
+  --accent-danger: #dc2626;
+  --hairline-dark: #1e2c31;
+  --hairline-light: #e4e4e7;
 }
 
 @theme inline {
@@ -24,124 +25,137 @@
   --color-muted: var(--ink-muted);
   --color-danger: var(--accent-danger);
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), Helvetica, Arial, sans-serif;
+  --font-display: var(--font-inter), Helvetica, Arial, sans-serif;
 }
 
 html,
 body {
   background-color: var(--bg-void);
-  color: var(--bg-paper);
-  font-family: var(--font-sans);
+  color: #ffffff;
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  font-feature-settings: "ss03";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
+/* Museum-grade thin-weight editorial display typography */
+.font-display {
+  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
+  font-feature-settings: "ss03";
+  letter-spacing: -0.025em;
+}
+
+.display-thin {
+  font-weight: 330;
+  letter-spacing: -0.03em;
+}
+
 ::selection {
   background-color: var(--accent-lime);
-  color: var(--bg-void);
+  color: #000000;
 }
 
 /* Sharp bespoke native <select> dropdowns (zero pill clutter, zero shadows) */
 .select-dark {
   appearance: none;
   -webkit-appearance: none;
-  background-color: #161616;
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid #1e2c31;
   border-radius: 2px;
   padding: 0.625rem 2.25rem 0.625rem 0.875rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25rem;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239dabad' stroke-width='1.75' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  transition: border-color 120ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .select-dark:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: #9dabad;
 }
 
 .select-dark:focus {
   outline: none;
-  border-color: var(--accent-lime);
+  border-color: #c1fbd4;
 }
 
 .select-dark option {
-  background-color: #0E0E0E;
-  color: #FFFFFF;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 .select-light {
   appearance: none;
   -webkit-appearance: none;
-  background-color: #FFFFFF;
-  color: #0E0E0E;
-  border: 1px solid rgba(14, 14, 14, 0.22);
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #e4e4e7;
   border-radius: 2px;
   padding: 0.625rem 2.25rem 0.625rem 0.875rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25rem;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230E0E0E' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='1.75' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  transition: border-color 120ms ease;
+  transition: border-color 140ms ease;
 }
 
 .select-light:hover {
-  border-color: rgba(14, 14, 14, 0.55);
+  border-color: #71717a;
 }
 
 .select-light:focus {
   outline: none;
-  border-color: #0E0E0E;
+  border-color: #000000;
 }
 
 /* Sharp architectural inputs */
 .input-dark {
-  background-color: #161616;
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid #1e2c31;
   border-radius: 2px;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  transition: border-color 120ms ease;
+  transition: border-color 140ms ease;
 }
 
 .input-dark::placeholder {
-  color: var(--ink-muted);
+  color: #71717a;
 }
 
 .input-dark:focus {
   outline: none;
-  border-color: var(--accent-lime);
+  border-color: #c1fbd4;
 }
 
 .input-light {
-  background-color: #FFFFFF;
-  color: #0E0E0E;
-  border: 1px solid rgba(14, 14, 14, 0.22);
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #e4e4e7;
   border-radius: 2px;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  transition: border-color 120ms ease;
+  transition: border-color 140ms ease;
 }
 
 .input-light::placeholder {
-  color: #767B84;
+  color: #71717a;
 }
 
 .input-light:focus {
   outline: none;
-  border-color: #0E0E0E;
+  border-color: #000000;
 }
 
 @media (prefers-reduced-motion: reduce) {

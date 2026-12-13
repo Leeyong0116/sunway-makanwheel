@@ -96,32 +96,32 @@ export function DecisionSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-void text-paper flex flex-col overflow-y-auto"
+      className="fixed inset-0 z-50 bg-ds-canvas-night text-ds-on-dark flex flex-col overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="decision-sheet-title"
     >
       {/* Top Linear 60s Progress Bar */}
-      <div className="h-1.5 w-full bg-band shrink-0 sticky top-0 z-20">
+      <div className="h-1.5 w-full bg-ds-canvas-night-elevated shrink-0 sticky top-0 z-20">
         <div
           className={`h-full transition-all duration-300 ${
-            timerUrgent ? "bg-danger" : "bg-lime"
+            timerUrgent ? "bg-danger" : "bg-ds-aloe-10"
           }`}
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      {/* Full-Screen 50/50 Midnight Bistro Split */}
+      {/* Full-Screen 50/50 Two-Track Split */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-2">
-        {/* Left / Top Electric Lime Band */}
-        <div className="bg-lime text-void px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-black/15">
+        {/* Left / Top Aloe Mint Band */}
+        <div className="bg-ds-aloe-10 text-ds-ink px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-black/15">
           <div className="flex items-center justify-between gap-4 border-b border-black/15 pb-4">
-            <span className="font-display font-extrabold text-xl sm:text-2xl tabular-nums">
+            <span className="font-display font-light display-thin text-2xl sm:text-3xl tabular-nums">
               {discountPercent}% off locked
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 font-display font-extrabold text-xl tabular-nums ${
-                timerUrgent ? "text-danger" : "text-void"
+              className={`inline-flex items-center gap-1.5 font-display font-light display-thin text-2xl tabular-nums ${
+                timerUrgent ? "text-danger" : "text-ds-ink"
               }`}
             >
               <Clock className="w-5 h-5" />
@@ -132,16 +132,16 @@ export function DecisionSheet({
           <div className="space-y-4">
             <h2
               id="decision-sheet-title"
-              className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.04]"
+              className="font-display font-light display-thin text-4xl sm:text-5xl lg:text-6xl leading-[1.04]"
             >
               {vendor.name}
             </h2>
-            <p className="text-sm sm:text-base text-void/80 max-w-[46ch] leading-relaxed">
+            <p className="text-sm sm:text-base text-ds-ink/75 max-w-[46ch] leading-relaxed">
               {vendor.vibeNote}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-black/15 pt-4 text-sm font-medium">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-black/15 pt-4 text-sm">
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4 shrink-0" />
               <span>
@@ -157,21 +157,21 @@ export function DecisionSheet({
           </div>
         </div>
 
-        {/* Right / Bottom Espresso Black Band */}
-        <div className="bg-void text-paper px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8">
+        {/* Right / Bottom Night Band */}
+        <div className="bg-ds-canvas-night text-ds-on-dark px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8">
           <div className="space-y-6">
             {/* Signature Dish & Exact RM Savings */}
-            <div className="border-b border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="border-b border-ds-hairline-dark pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-xs text-muted">
+                <div className="flex items-center gap-2 text-xs text-ds-shade-40">
                   <Utensils className="w-3.5 h-3.5" />
                   <span>Signature dish</span>
                 </div>
-                <p className="font-display font-bold text-2xl text-paper">
+                <p className="font-display font-light display-thin text-2xl sm:text-3xl text-ds-on-dark">
                   {vendor.signatureDish}
                 </p>
                 {vendor.offerNote && (
-                  <p className="flex items-center gap-1.5 text-xs text-lime pt-1">
+                  <p className="flex items-center gap-1.5 text-xs text-ds-aloe-10 pt-1">
                     <Tag className="w-3.5 h-3.5 shrink-0" />
                     <span>{vendor.offerNote}</span>
                   </p>
@@ -179,13 +179,13 @@ export function DecisionSheet({
               </div>
 
               <div className="sm:text-right shrink-0">
-                <p className="text-xs font-semibold text-lime tabular-nums">
+                <p className="text-xs font-medium text-ds-aloe-10 tabular-nums">
                   Save RM {savingsLabel}
                 </p>
-                <p className="font-display font-extrabold text-3xl text-paper tabular-nums leading-tight mt-0.5">
+                <p className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-on-dark tabular-nums leading-tight mt-0.5">
                   RM {discountedPrice}
                 </p>
-                <p className="text-xs text-muted tabular-nums">
+                <p className="text-xs text-ds-shade-40 tabular-nums">
                   instead of{" "}
                   <span className="line-through">
                     RM {vendor.signaturePriceRm.toFixed(2)}
@@ -195,11 +195,11 @@ export function DecisionSheet({
             </div>
 
             {/* Dining Metadata Hairline Rows */}
-            <div className="grid grid-cols-2 gap-4 border-b border-white/10 pb-6 text-sm">
+            <div className="grid grid-cols-2 gap-4 border-b border-ds-hairline-dark pb-6 text-sm">
               <div>
-                <p className="text-xs text-muted">Party</p>
-                <p className="font-medium text-paper mt-1 flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-muted" />
+                <p className="text-xs text-ds-shade-40">Party</p>
+                <p className="font-normal text-ds-on-dark mt-1 flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-ds-shade-40" />
                   <span>
                     {partySize === 1
                       ? "Solo table (1)"
@@ -208,8 +208,8 @@ export function DecisionSheet({
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted">Dietary</p>
-                <p className="font-medium text-paper mt-1">
+                <p className="text-xs text-ds-shade-40">Dietary</p>
+                <p className="font-normal text-ds-on-dark mt-1">
                   {vendor.dietaryTags.length > 0
                     ? vendor.dietaryTags.map((t) => DIETARY_LABELS[t]).join(", ")
                     : "Standard menu"}
@@ -219,7 +219,7 @@ export function DecisionSheet({
 
             {/* Arrival ETA Dropdown */}
             <label className="block space-y-2">
-              <span className="text-xs text-muted block">
+              <span className="text-xs text-ds-shade-40 block">
                 Estimated arrival time
               </span>
               <select
@@ -250,7 +250,7 @@ export function DecisionSheet({
               type="button"
               disabled={submitting}
               onClick={() => onAccept(etaMinutes)}
-              className="w-full py-4 px-6 bg-lime hover:bg-lime-hover disabled:opacity-50 text-void font-display font-extrabold text-lg tracking-tight rounded-[2px] transition-colors cursor-pointer"
+              className="w-full py-4 px-6 bg-ds-aloe-10 hover:bg-ds-pistachio-10 disabled:opacity-50 text-ds-ink font-medium text-base tracking-tight rounded-[2px] transition-colors cursor-pointer"
             >
               {submitting
                 ? "Locking your table..."
@@ -261,7 +261,7 @@ export function DecisionSheet({
               type="button"
               disabled={submitting}
               onClick={onReject}
-              className="w-full py-3.5 px-6 bg-void border border-white/25 hover:border-white/60 disabled:opacity-50 text-paper font-semibold text-sm rounded-[2px] transition-colors cursor-pointer"
+              className="w-full py-3.5 px-6 bg-ds-canvas-night border border-ds-hairline-dark hover:border-ds-link-cool-1 disabled:opacity-50 text-ds-on-dark font-normal text-sm rounded-[2px] transition-colors cursor-pointer"
             >
               {nextAfterReject !== null
                 ? `Pass (next spin ${nextAfterReject}% off)`

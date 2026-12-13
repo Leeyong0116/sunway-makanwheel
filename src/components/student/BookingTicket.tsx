@@ -115,40 +115,40 @@ export function BookingTicket({
   return (
     <section
       aria-label="Active booking pass"
-      className="w-full bg-paper text-void border-b border-black/12"
+      className="w-full bg-ds-canvas-cream text-ds-ink border-b border-ds-hairline-light"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Column: Booking Details & Controls */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="flex items-center justify-between gap-4 border-b border-black/12 pb-4">
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-void">
+          <div className="flex items-center justify-between gap-4 border-b border-ds-hairline-light pb-4">
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-ds-ink">
               <CheckCircle2 className="w-4 h-4" />
               <span>Table locked</span>
             </span>
-            <span className="px-3 py-1 bg-void text-lime font-display font-extrabold text-sm tabular-nums rounded-[2px]">
+            <span className="px-3 py-1 bg-ds-primary text-ds-aloe-10 font-display font-light display-thin text-sm tabular-nums rounded-[2px]">
               {booking.discountPercent}% off
             </span>
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.06]">
+            <h1 className="font-display font-light display-thin text-3xl sm:text-5xl leading-[1.06]">
               {booking.vendorName}
             </h1>
-            <p className="text-sm text-void/70 flex items-center gap-1.5">
+            <p className="text-sm text-ds-shade-60 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 shrink-0" />
               <span>{booking.vendorArea}</span>
             </p>
           </div>
 
           {/* Hairline Spec Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-b border-black/12">
-            <div className="py-3.5 pr-4 border-b sm:border-b-0 border-r border-black/12">
-              <p className="text-[11px] text-void/60">Meal slot</p>
-              <p className="text-sm font-semibold mt-0.5">{slotLabel}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-b border-ds-hairline-light">
+            <div className="py-3.5 pr-4 border-b sm:border-b-0 border-r border-ds-hairline-light">
+              <p className="text-[11px] text-ds-shade-50">Meal slot</p>
+              <p className="text-sm font-medium mt-0.5">{slotLabel}</p>
             </div>
-            <div className="py-3.5 pl-4 sm:px-4 border-b sm:border-b-0 sm:border-r border-black/12">
-              <p className="text-[11px] text-void/60">Party</p>
-              <p className="text-sm font-semibold mt-0.5 flex items-center gap-1">
+            <div className="py-3.5 pl-4 sm:px-4 border-b sm:border-b-0 sm:border-r border-ds-hairline-light">
+              <p className="text-[11px] text-ds-shade-50">Party</p>
+              <p className="text-sm font-medium mt-0.5 flex items-center gap-1">
                 <Users className="w-3.5 h-3.5" />
                 <span>
                   {booking.partySize === 1
@@ -157,26 +157,26 @@ export function BookingTicket({
                 </span>
               </p>
             </div>
-            <div className="py-3.5 pr-4 sm:px-4 border-r border-black/12">
-              <p className="text-[11px] text-void/60">Arrive by</p>
-              <p className="text-sm font-semibold tabular-nums mt-0.5 flex items-center gap-1">
+            <div className="py-3.5 pr-4 sm:px-4 border-r border-ds-hairline-light">
+              <p className="text-[11px] text-ds-shade-50">Arrive by</p>
+              <p className="text-sm font-medium tabular-nums mt-0.5 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{arriveByLabel}</span>
               </p>
             </div>
             <div className="py-3.5 pl-4">
-              <p className="text-[11px] text-void/60">Est. dish</p>
-              <p className="font-display font-bold text-base tabular-nums mt-0.5">
+              <p className="text-[11px] text-ds-shade-50">Est. dish</p>
+              <p className="font-display font-light display-thin text-lg tabular-nums mt-0.5">
                 RM {discountedEstimate}
               </p>
             </div>
           </div>
 
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-void/70">Signature pick</span>
-            <span className="font-semibold text-right">
+            <span className="text-ds-shade-50">Signature pick</span>
+            <span className="font-medium text-right">
               {booking.signatureDish}{" "}
-              <span className="text-void/50 line-through font-normal tabular-nums ml-1">
+              <span className="text-ds-shade-50 line-through font-normal tabular-nums ml-1">
                 RM {booking.signaturePriceRm.toFixed(2)}
               </span>
             </span>
@@ -185,7 +185,7 @@ export function BookingTicket({
           {/* Courtesy Ping & Actions */}
           <div className="space-y-2.5 pt-2">
             {booking.latePingSent ? (
-              <div className="px-4 py-3 border border-black/20 bg-black/[0.03] text-xs font-semibold text-void flex items-center gap-2">
+              <div className="px-4 py-3 border border-ds-hairline-light bg-ds-pistachio-10 text-xs font-medium text-ds-ink flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Vendor notified (+10 min grace, no trust penalty)</span>
               </div>
@@ -194,7 +194,7 @@ export function BookingTicket({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={handleRunningLate}
-                className="w-full py-3 px-4 border border-void hover:bg-void hover:text-paper disabled:opacity-50 text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 border border-ds-primary hover:bg-ds-primary hover:text-ds-on-primary disabled:opacity-50 text-ds-ink text-xs font-medium rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-2"
               >
                 <BellRing className="w-4 h-4" />
                 <span>
@@ -214,7 +214,7 @@ export function BookingTicket({
                   href={vendor.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-3 px-4 bg-void text-paper hover:opacity-90 text-xs font-bold rounded-[2px] transition-opacity flex items-center justify-center gap-1.5"
+                  className="py-3 px-4 bg-ds-primary text-ds-on-primary hover:opacity-90 text-xs font-medium rounded-[2px] transition-opacity flex items-center justify-center gap-1.5"
                 >
                   <span>Open in Google Maps</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -225,7 +225,7 @@ export function BookingTicket({
                 <button
                   type="button"
                   onClick={handleCopyWhatsapp}
-                  className="py-3 px-4 bg-lime hover:bg-lime-hover text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="py-3 px-4 bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink text-xs font-medium rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {copiedWhatsapp ? (
                     <>
@@ -244,14 +244,14 @@ export function BookingTicket({
           </div>
 
           {/* 10-Minute Grace Cancel */}
-          <div className="pt-4 border-t border-black/12">
+          <div className="pt-4 border-t border-ds-hairline-light">
             {canGraceCancel ? (
               confirmingCancel ? (
-                <div className="border border-danger p-4 space-y-3">
-                  <p className="text-xs font-bold text-void">
+                <div className="border border-danger p-4 space-y-3 bg-ds-canvas-light">
+                  <p className="text-xs font-medium text-ds-ink">
                     Cancel this table within your 10-minute grace window?
                   </p>
-                  <p className="text-xs text-void/70 leading-relaxed">
+                  <p className="text-xs text-ds-shade-60 leading-relaxed">
                     No Trust Score penalty. Your remaining spins for {slotLabel}{" "}
                     will close immediately.
                   </p>
@@ -260,7 +260,7 @@ export function BookingTicket({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={handleCancel}
-                      className="py-2.5 px-3 bg-danger text-paper text-xs font-bold rounded-[2px] cursor-pointer disabled:opacity-50"
+                      className="py-2.5 px-3 bg-danger text-ds-on-primary text-xs font-medium rounded-[2px] cursor-pointer disabled:opacity-50"
                     >
                       {busyAction === "cancel"
                         ? "Cancelling..."
@@ -269,7 +269,7 @@ export function BookingTicket({
                     <button
                       type="button"
                       onClick={() => setConfirmingCancel(false)}
-                      className="py-2.5 px-3 border border-black/25 text-void text-xs font-semibold rounded-[2px] cursor-pointer"
+                      className="py-2.5 px-3 border border-ds-hairline-light text-ds-ink text-xs font-medium rounded-[2px] cursor-pointer"
                     >
                       Keep table
                     </button>
@@ -278,17 +278,17 @@ export function BookingTicket({
               ) : (
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold text-void tabular-nums">
+                    <p className="text-xs font-medium text-ds-ink tabular-nums">
                       Grace cancel open ({formatMinutesSeconds(graceSecondsLeft)})
                     </p>
-                    <p className="text-xs text-void/65 mt-0.5">
+                    <p className="text-xs text-ds-shade-50 mt-0.5">
                       No trust penalty, but {slotLabel} spins close.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setConfirmingCancel(true)}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 border border-black/25 hover:border-danger hover:text-danger text-xs font-semibold rounded-[2px] transition-colors cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 border border-ds-hairline-light hover:border-danger hover:text-danger text-xs font-medium rounded-[2px] transition-colors cursor-pointer"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Cancel booking</span>
@@ -296,7 +296,7 @@ export function BookingTicket({
                 </div>
               )
             ) : (
-              <p className="text-xs text-void/65">
+              <p className="text-xs text-ds-shade-50">
                 The 10-minute grace cancel window has ended. Show up at{" "}
                 {booking.vendorName} to protect your Trust Score.
               </p>
@@ -311,29 +311,29 @@ export function BookingTicket({
         </div>
 
         {/* Right Column: QR Code & Giant 4-Digit Code */}
-        <div className="lg:col-span-5 lg:border-l border-black/12 lg:pl-10 flex flex-col items-center justify-center text-center space-y-5">
-          <p className="text-xs font-medium text-void/65">
+        <div className="lg:col-span-5 lg:border-l border-ds-hairline-light lg:pl-10 flex flex-col items-center justify-center text-center space-y-5">
+          <p className="text-xs font-normal text-ds-shade-50">
             Present this QR or 4-digit code at the counter
           </p>
 
-          <div className="p-4 border border-black/15 bg-paper inline-flex items-center justify-center">
+          <div className="p-4 border border-ds-hairline-light bg-ds-canvas-light inline-flex items-center justify-center">
             <QRCodeSVG
               value={booking.qrPayload}
               size={188}
-              fgColor="#0E0E0E"
-              bgColor="#FFFFFF"
+              fgColor="#000000"
+              bgColor="#ffffff"
               level="M"
             />
           </div>
 
           <div>
-            <p className="text-xs text-void/60">Check-in code</p>
-            <p className="font-display font-extrabold text-5xl tracking-[0.22em] text-void tabular-nums mt-1 pl-[0.22em]">
+            <p className="text-xs text-ds-shade-50">Check-in code</p>
+            <p className="font-display font-light display-thin text-5xl tracking-[0.22em] text-ds-ink tabular-nums mt-1 pl-[0.22em]">
               {booking.checkInCode}
             </p>
           </div>
 
-          <p className="text-xs text-void/55 tabular-nums">
+          <p className="text-xs text-ds-shade-50 tabular-nums">
             Booking ref {booking.id}
           </p>
         </div>

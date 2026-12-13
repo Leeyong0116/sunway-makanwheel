@@ -61,19 +61,19 @@ function SignatureOfferForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-8 pt-8 border-t border-white/10"
+      className="mt-9 pt-8 border-t border-ds-hairline-dark"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-5">
         <div>
-          <h3 className="font-display font-bold text-lg text-paper">
+          <h3 className="font-display font-light display-thin text-xl sm:text-2xl text-ds-on-dark">
             Signature offer
           </h3>
-          <p className="text-xs text-muted mt-0.5">
+          <p className="text-xs text-ds-shade-40 mt-1">
             Displayed to students on the spin landing sheet and booking pass.
           </p>
         </div>
         {savedMsg && (
-          <p role="status" className="text-xs font-semibold text-lime">
+          <p role="status" className="text-xs font-medium text-ds-aloe-10">
             {savedMsg}
           </p>
         )}
@@ -83,7 +83,7 @@ function SignatureOfferForm({
         <div>
           <label
             htmlFor="vendor-offer-dish"
-            className="block text-xs text-muted mb-1.5"
+            className="block text-xs text-ds-shade-40 mb-1.5"
           >
             Signature dish
           </label>
@@ -102,7 +102,7 @@ function SignatureOfferForm({
         <div>
           <label
             htmlFor="vendor-offer-price"
-            className="block text-xs text-muted mb-1.5"
+            className="block text-xs text-ds-shade-40 mb-1.5"
           >
             Avg price (RM)
           </label>
@@ -124,7 +124,7 @@ function SignatureOfferForm({
         <div>
           <label
             htmlFor="vendor-offer-note"
-            className="block text-xs text-muted mb-1.5"
+            className="block text-xs text-ds-shade-40 mb-1.5"
           >
             Offer note
           </label>
@@ -143,7 +143,7 @@ function SignatureOfferForm({
         <button
           type="submit"
           disabled={saving}
-          className="h-10 px-5 rounded-[2px] bg-lime hover:bg-lime-hover text-void text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+          className="h-10 px-5 rounded-[2px] bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer shrink-0"
         >
           {saving ? "Saving..." : "Save offer"}
         </button>
@@ -174,13 +174,21 @@ export function QuotaManager({
         "Applied Boost quiet hours: Tea and Supper opened at 12 seats (20% max)."
       );
     } else if (preset === "cap-lunch") {
-      setPresetNotice("Applied Cap lunch rush: Lunch limited to 3 seats (10% max).");
+      setPresetNotice(
+        "Applied Cap lunch rush: Lunch limited to 3 seats (10% max)."
+      );
     } else {
-      setPresetNotice("Applied Pause all: all 5 meal slots closed on the wheel.");
+      setPresetNotice(
+        "Applied Pause all: all 5 meal slots closed on the wheel."
+      );
     }
   };
 
-  const handleStep = async (slot: MealSlot, currentTotal: number, delta: number) => {
+  const handleStep = async (
+    slot: MealSlot,
+    currentTotal: number,
+    delta: number
+  ) => {
     const nextTotal = Math.max(0, Math.min(50, currentTotal + delta));
     setBusySlot(slot);
     setPresetNotice(null);
@@ -198,15 +206,15 @@ export function QuotaManager({
   return (
     <section
       aria-label="Meal slot quotas and signature offer"
-      className="w-full bg-band text-paper"
+      className="w-full min-w-0 overflow-x-hidden bg-ds-canvas-night-elevated text-ds-on-dark"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h2 className="font-display font-extrabold text-2xl tracking-tight text-paper">
+            <h2 className="font-display font-light display-thin text-2xl sm:text-3xl text-ds-on-dark leading-tight">
               Meal slot quotas
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-ds-shade-40">
               Toggle slots or adjust table caps. Updates reflect on the Student
               Spin Wheel immediately.
             </p>
@@ -233,16 +241,16 @@ export function QuotaManager({
         {presetNotice && (
           <p
             role="status"
-            className="mt-4 py-2.5 px-3 border border-white/15 bg-band-alt text-xs sm:text-sm font-medium text-lime"
+            className="mt-5 py-2.5 px-3.5 border border-ds-hairline-dark bg-ds-surface-elevated-dark/60 text-xs sm:text-sm font-medium text-ds-aloe-10"
           >
             {presetNotice}
           </p>
         )}
 
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-6 w-full max-w-full overflow-x-auto">
           <table className="w-full border-collapse text-left min-w-[620px]">
             <thead>
-              <tr className="border-y border-white/10 text-xs font-semibold text-muted">
+              <tr className="border-y border-ds-hairline-dark text-xs font-medium text-ds-shade-40">
                 <th className="py-3 pr-4">Meal slot</th>
                 <th className="py-3 px-4">Hours</th>
                 <th className="py-3 px-4">Max discount</th>
@@ -251,7 +259,7 @@ export function QuotaManager({
                 <th className="py-3 pl-4 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10 text-sm">
+            <tbody className="divide-y divide-ds-hairline-dark text-sm">
               {SLOTS.map((slot) => {
                 const quota = vendor.quotas[slot.id];
                 const isCurrent = slot.id === activeSlot;
@@ -260,22 +268,22 @@ export function QuotaManager({
                 return (
                   <tr
                     key={slot.id}
-                    className="hover:bg-band-alt/60 transition-colors"
+                    className="hover:bg-ds-surface-elevated-dark/45 transition-colors"
                   >
-                    <td className="py-3.5 pr-4 font-semibold text-paper">
+                    <td className="py-3.5 pr-4 font-medium text-ds-on-dark">
                       {slot.label}
                       {isCurrent && (
-                        <span className="ml-2 text-xs font-semibold text-lime">
+                        <span className="ml-2 text-xs font-medium text-ds-aloe-10">
                           Now
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 tabular-nums text-muted">
+                    <td className="py-3.5 px-4 tabular-nums text-ds-shade-40">
                       {slot.hours}
                     </td>
 
-                    <td className="py-3.5 px-4 tabular-nums text-paper">
+                    <td className="py-3.5 px-4 tabular-nums text-ds-on-dark">
                       {quota.maxDiscount}%
                     </td>
 
@@ -283,10 +291,10 @@ export function QuotaManager({
                       <span
                         className={
                           !quota.enabled
-                            ? "text-muted"
+                            ? "text-ds-shade-50"
                             : quota.remainingTables === 0
-                            ? "text-danger font-semibold"
-                            : "text-lime font-semibold"
+                            ? "text-danger font-medium"
+                            : "text-ds-aloe-10 font-medium"
                         }
                       >
                         {quota.enabled
@@ -299,26 +307,30 @@ export function QuotaManager({
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
-                          disabled={isBusy || !quota.enabled || quota.totalTables <= 0}
+                          disabled={
+                            isBusy || !quota.enabled || quota.totalTables <= 0
+                          }
                           onClick={() =>
                             void handleStep(slot.id, quota.totalTables, -1)
                           }
                           aria-label={`Decrease ${slot.label} seats`}
-                          className="w-7 h-7 rounded-[2px] border border-white/20 text-paper hover:border-lime hover:text-lime disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-[2px] border border-ds-hairline-dark text-ds-on-dark hover:border-ds-aloe-10 hover:text-ds-aloe-10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         >
                           −
                         </button>
-                        <span className="w-7 text-center font-display font-bold tabular-nums text-paper">
+                        <span className="w-7 text-center font-display font-medium tabular-nums text-ds-on-dark">
                           {quota.totalTables}
                         </span>
                         <button
                           type="button"
-                          disabled={isBusy || !quota.enabled || quota.totalTables >= 50}
+                          disabled={
+                            isBusy || !quota.enabled || quota.totalTables >= 50
+                          }
                           onClick={() =>
                             void handleStep(slot.id, quota.totalTables, 1)
                           }
                           aria-label={`Increase ${slot.label} seats`}
-                          className="w-7 h-7 rounded-[2px] border border-white/20 text-paper hover:border-lime hover:text-lime disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-[2px] border border-ds-hairline-dark text-ds-on-dark hover:border-ds-aloe-10 hover:text-ds-aloe-10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         >
                           +
                         </button>
@@ -332,10 +344,10 @@ export function QuotaManager({
                         aria-checked={quota.enabled}
                         disabled={isBusy}
                         onClick={() => void handleToggle(slot.id, quota.enabled)}
-                        className={`h-8 px-3.5 rounded-[2px] text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`h-8 px-3.5 rounded-[2px] text-xs font-medium transition-colors cursor-pointer ${
                           quota.enabled
-                            ? "bg-lime text-void hover:bg-lime-hover"
-                            : "border border-white/20 text-muted hover:text-paper hover:border-white/40"
+                            ? "bg-ds-aloe-10 text-ds-ink hover:bg-ds-pistachio-10"
+                            : "border border-ds-hairline-dark text-ds-shade-40 hover:text-ds-on-dark hover:border-ds-link-cool-1"
                         }`}
                       >
                         {quota.enabled ? "Open" : "Closed"}

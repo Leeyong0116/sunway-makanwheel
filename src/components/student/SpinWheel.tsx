@@ -308,12 +308,12 @@ export function SpinWheel({
 
   return (
     <section
-      aria-label="Midnight Bistro spin wheel stage"
-      className="w-full bg-void text-paper min-h-[calc(100vh-8.5rem)] flex flex-col justify-center py-8 sm:py-10"
+      aria-label="SpinEat Sunway spin wheel stage"
+      className="w-full bg-ds-canvas-night text-ds-on-dark min-h-[calc(100vh-8.5rem)] flex flex-col justify-center py-8 sm:py-10"
     >
       <div className="max-w-[680px] w-full mx-auto px-5 flex flex-col items-center text-center">
         {/* Top Row: Hairline Discount Ladder + Sound Toggle */}
-        <div className="w-full max-w-[420px] flex items-stretch border border-white/10 mb-7">
+        <div className="w-full max-w-[420px] flex items-stretch border border-ds-hairline-dark mb-7">
           {discountLadder.map((pct, idx) => {
             const isUsed = idx < session.attemptsUsed;
             const isCurrent =
@@ -322,18 +322,18 @@ export function SpinWheel({
             return (
               <div
                 key={`${pct}-${idx}`}
-                className={`flex-1 py-2.5 px-2 border-r border-white/10 transition-colors ${
+                className={`flex-1 py-2.5 px-2 border-r border-ds-hairline-dark transition-colors ${
                   isCurrent
-                    ? "bg-band-alt text-lime"
+                    ? "bg-ds-surface-elevated-dark text-ds-aloe-10"
                     : isUsed
-                    ? "bg-void text-muted/50 line-through"
-                    : "bg-void text-muted"
+                    ? "bg-ds-canvas-night text-ds-shade-50 line-through"
+                    : "bg-ds-canvas-night text-ds-shade-40"
                 }`}
               >
-                <p className="text-[11px] font-medium leading-none">
+                <p className="text-[11px] font-normal leading-none">
                   Spin {idx + 1}
                 </p>
-                <p className="font-display font-extrabold text-xl tabular-nums leading-tight mt-1">
+                <p className="font-display font-light display-thin text-2xl tabular-nums leading-tight mt-1">
                   {pct}%
                 </p>
               </div>
@@ -345,11 +345,11 @@ export function SpinWheel({
             onClick={() => setSoundEnabled((v) => !v)}
             aria-pressed={soundEnabled}
             aria-label={soundEnabled ? "Mute wheel sound" : "Enable wheel sound"}
-            className="px-3.5 bg-void hover:bg-band-alt text-xs font-medium text-muted hover:text-paper flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="px-3.5 bg-ds-canvas-night hover:bg-ds-surface-elevated-dark text-xs font-medium text-ds-shade-40 hover:text-ds-on-dark flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="w-4 h-4 text-lime" />
+                <Volume2 className="w-4 h-4 text-ds-aloe-10" />
                 <span className="hidden xs:inline">Sound on</span>
               </>
             ) : (
@@ -363,16 +363,16 @@ export function SpinWheel({
 
         {/* Warning Tier Notice (80-89) */}
         {isWarning && !isSlotLocked && (
-          <div className="w-full max-w-[420px] mb-5 px-4 py-2.5 border border-lime/40 bg-band text-xs text-paper text-left">
+          <div className="w-full max-w-[420px] mb-5 px-4 py-2.5 border border-ds-aloe-10/40 bg-ds-canvas-night-elevated text-xs text-ds-on-dark text-left">
             Trust Score {trustScore}/100 caps Spin 1 at{" "}
-            <strong className="text-lime">10% off</strong>. Show up on time to
-            recover +3 per check-in.
+            <strong className="text-ds-aloe-10 font-medium">10% off</strong>.
+            Show up on time to recover +3 per check-in.
           </div>
         )}
 
         {/* Monumental SVG Wheel */}
         <div className="relative w-[304px] h-[304px] sm:w-[348px] sm:h-[348px] flex items-center justify-center my-1">
-          {/* Fixed Electric Lime Pointer at 12 o'clock */}
+          {/* Fixed Aloe Mint Pointer at 12 o'clock */}
           <div
             className="absolute -top-3 left-1/2 -translate-x-1/2 z-20"
             aria-hidden="true"
@@ -380,8 +380,8 @@ export function SpinWheel({
             <svg width="26" height="28" viewBox="0 0 26 28" fill="none">
               <path
                 d="M13 26L2 4H24L13 26Z"
-                fill="#C8FF2E"
-                stroke="#0E0E0E"
+                fill="var(--color-ds-aloe-10, #c1fbd4)"
+                stroke="var(--color-ds-canvas-night, #000000)"
                 strokeWidth="2"
               />
             </svg>
@@ -391,8 +391,8 @@ export function SpinWheel({
           <div
             className={`w-full h-full rounded-full p-1.5 border ${
               isCooldown || isSlotLocked || isEmpty
-                ? "border-white/10"
-                : "border-white/25"
+                ? "border-ds-hairline-dark"
+                : "border-ds-link-cool-1/40"
             }`}
           >
             <div
@@ -419,11 +419,14 @@ export function SpinWheel({
                       const midAngle = startAngle + sliceAngle / 2;
                       const fill =
                         i % 3 === 0
-                          ? "#161616"
+                          ? "var(--color-ds-canvas-night-elevated, #0a0a0a)"
                           : i % 3 === 1
-                          ? "#1E1E1E"
-                          : "#111111";
-                      const textColor = i % 3 === 2 ? "#C8FF2E" : "#FFFFFF";
+                          ? "var(--color-ds-surface-elevated-dark, #1e2c31)"
+                          : "var(--color-ds-canvas-night, #000000)";
+                      const textColor =
+                        i % 3 === 2
+                          ? "var(--color-ds-aloe-10, #c1fbd4)"
+                          : "var(--color-ds-on-dark, #ffffff)";
                       const labelPos = polarToCartesian(
                         cx,
                         cy,
@@ -442,7 +445,7 @@ export function SpinWheel({
                               endAngle
                             )}
                             fill={fill}
-                            stroke="rgba(255,255,255,0.12)"
+                            stroke="var(--color-ds-hairline-dark, #1e2c31)"
                             strokeWidth="1"
                           />
                           <text
@@ -450,7 +453,7 @@ export function SpinWheel({
                             y={labelPos.y}
                             fill={textColor}
                             fontSize={wheelWedges.length > 7 ? "9.5" : "10.5"}
-                            fontWeight="600"
+                            fontWeight="500"
                             textAnchor="middle"
                             dominantBaseline="middle"
                             transform={`rotate(${midAngle}, ${labelPos.x}, ${labelPos.y})`}
@@ -468,8 +471,12 @@ export function SpinWheel({
                         <path
                           key={i}
                           d={describeWedge(cx, cy, radius, startAngle, endAngle)}
-                          fill={i % 2 === 0 ? "#161616" : "#1E1E1E"}
-                          stroke="rgba(255,255,255,0.10)"
+                          fill={
+                            i % 2 === 0
+                              ? "var(--color-ds-canvas-night-elevated, #0a0a0a)"
+                              : "var(--color-ds-surface-elevated-dark, #1e2c31)"
+                          }
+                          stroke="var(--color-ds-hairline-dark, #1e2c31)"
                           strokeWidth="1"
                         />
                       );
@@ -480,30 +487,30 @@ export function SpinWheel({
 
           {/* Center Architectural Hub */}
           <div
-            className={`absolute z-10 w-[94px] h-[94px] rounded-full border-2 flex flex-col items-center justify-center ${
+            className={`absolute z-10 w-[96px] h-[96px] rounded-full border flex flex-col items-center justify-center ${
               isCooldown || isSlotLocked || isEmpty
-                ? "bg-band border-white/15 text-muted"
-                : "bg-void border-lime text-lime"
+                ? "bg-ds-canvas-night-elevated border-ds-hairline-dark text-ds-shade-40"
+                : "bg-ds-canvas-night border-ds-aloe-10 text-ds-aloe-10"
             }`}
           >
             {isCooldown || isSlotLocked ? (
               <>
                 <Lock className="w-5 h-5 mb-0.5" />
-                <span className="text-[11px] font-semibold">Locked</span>
+                <span className="text-[11px] font-medium">Locked</span>
               </>
             ) : isEmpty ? (
               <>
-                <span className="font-display font-extrabold text-2xl tabular-nums">
+                <span className="font-display font-light display-thin text-2xl tabular-nums">
                   0
                 </span>
                 <span className="text-[11px]">spots</span>
               </>
             ) : (
               <>
-                <span className="font-display font-extrabold text-3xl leading-none tabular-nums">
+                <span className="font-display font-light display-thin text-3xl leading-none tabular-nums">
                   {nextDiscount ?? 5}%
                 </span>
-                <span className="text-[11px] font-medium text-paper/80 mt-0.5">
+                <span className="text-[11px] font-normal text-ds-shade-30 mt-1">
                   off bill
                 </span>
               </>
@@ -520,36 +527,36 @@ export function SpinWheel({
           )}
 
           {isCooldown ? (
-            <div className="border border-danger bg-band p-5 text-left space-y-2">
+            <div className="border border-danger bg-ds-canvas-night-elevated p-5 text-left space-y-2">
               <div className="flex items-center gap-2 text-danger">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <p className="font-display font-bold text-base">
+                <p className="font-display font-light display-thin text-lg">
                   7-day cooldown active
                 </p>
               </div>
-              <p className="text-xs text-muted leading-relaxed">
+              <p className="text-xs text-ds-shade-40 leading-relaxed">
                 Your Trust Score is {trustScore}/100 (below 80). Spins are
                 paused to protect Bandar Sunway partner tables until cooldown
                 ends.
               </p>
             </div>
           ) : isSlotLocked ? (
-            <div className="border border-white/15 bg-band p-5 text-left space-y-2">
-              <p className="font-display font-bold text-base text-paper">
+            <div className="border border-ds-hairline-dark bg-ds-canvas-night-elevated p-5 text-left space-y-2">
+              <p className="font-display font-light display-thin text-lg text-ds-on-dark">
                 {slotLabel} spins closed
               </p>
-              <p className="text-xs text-muted leading-relaxed">
+              <p className="text-xs text-ds-shade-40 leading-relaxed">
                 All spins for {slotLabel} are used or closed. Choose another
                 meal slot in the bar above to spin for your next meal.
               </p>
             </div>
           ) : isEmpty ? (
-            <div className="border border-white/15 bg-band p-5 text-left space-y-3">
+            <div className="border border-ds-hairline-dark bg-ds-canvas-night-elevated p-5 text-left space-y-3">
               <div>
-                <p className="font-display font-bold text-base text-paper">
+                <p className="font-display font-light display-thin text-lg text-ds-on-dark">
                   No Sunway spots match right now
                 </p>
-                <p className="text-xs text-muted mt-1 leading-relaxed">
+                <p className="text-xs text-ds-shade-40 mt-1 leading-relaxed">
                   Your current dietary, distance, or budget filters left 0 open
                   tables for {slotLabel}.
                 </p>
@@ -559,7 +566,7 @@ export function SpinWheel({
                   <button
                     type="button"
                     onClick={onWidenDistance}
-                    className="py-2.5 px-3 bg-lime hover:bg-lime-hover text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer"
+                    className="py-2.5 px-3 bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink text-xs font-medium rounded-[2px] transition-colors cursor-pointer"
                   >
                     Widen to 15 km
                   </button>
@@ -567,7 +574,7 @@ export function SpinWheel({
                 <button
                   type="button"
                   onClick={onResetFilters}
-                  className="py-2.5 px-3 bg-void border border-white/20 hover:border-white/50 text-paper text-xs font-semibold rounded-[2px] transition-colors cursor-pointer"
+                  className="py-2.5 px-3 bg-ds-canvas-night border border-ds-hairline-dark hover:border-ds-link-cool-1 text-ds-on-dark text-xs font-medium rounded-[2px] transition-colors cursor-pointer"
                 >
                   Reset filters
                 </button>
@@ -575,9 +582,9 @@ export function SpinWheel({
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-2 text-xs border-b border-white/10 pb-2.5">
-                <span className="text-muted">
-                  <strong className="text-paper tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-xs border-b border-ds-hairline-dark pb-2.5">
+                <span className="text-ds-shade-40">
+                  <strong className="text-ds-on-dark font-medium tabular-nums">
                     {eligibleVendors.length}
                   </strong>{" "}
                   {eligibleVendors.length === 1 ? "spot" : "spots"} ready for{" "}
@@ -586,7 +593,7 @@ export function SpinWheel({
                     : `Squad (${filters.partySize})`}
                 </span>
                 {savingsRangeLabel && (
-                  <span className="text-lime font-semibold tabular-nums">
+                  <span className="text-ds-aloe-10 font-medium tabular-nums">
                     {savingsRangeLabel}
                   </span>
                 )}
@@ -596,7 +603,7 @@ export function SpinWheel({
                 type="button"
                 onClick={handleSpinClick}
                 disabled={!canSpin}
-                className="w-full py-4 px-6 bg-lime hover:bg-lime-hover disabled:opacity-50 text-void font-display font-extrabold text-lg tracking-tight rounded-[2px] transition-colors cursor-pointer"
+                className="w-full py-4 px-6 bg-ds-aloe-10 hover:bg-ds-pistachio-10 disabled:opacity-50 text-ds-ink font-medium text-base tracking-tight rounded-[2px] transition-colors cursor-pointer"
               >
                 {isRequesting
                   ? "Locking spin..."
@@ -605,7 +612,7 @@ export function SpinWheel({
                   : `Spin for ${nextDiscount}% off`}
               </button>
 
-              <p className="text-xs text-muted">
+              <p className="text-xs text-ds-shade-40">
                 Attempt {attemptNumber} of 3 for {slotLabel}. Passing lowers
                 your next discount.
               </p>

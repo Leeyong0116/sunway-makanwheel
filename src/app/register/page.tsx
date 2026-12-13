@@ -65,52 +65,54 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2">
-      {/* Left: Midnight Bistro Editorial Band */}
-      <section className="bg-void text-paper px-6 py-10 sm:px-12 sm:py-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+      {/* Left: Pure Black Cinematic Night Band */}
+      <section className="bg-ds-canvas-night text-ds-on-dark px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-ds-hairline-dark">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-7 h-7 bg-lime text-void flex items-center justify-center shrink-0"
+            className="w-7 h-7 bg-ds-aloe-10 text-ds-primary flex items-center justify-center shrink-0 rounded-[2px]"
             aria-hidden="true"
           >
             <Disc3 className="w-4 h-4" />
           </span>
-          <span className="font-display font-extrabold text-lg tracking-tight text-paper">
+          <span className="font-display font-medium text-base tracking-tight text-ds-on-dark">
             SpinEat Sunway
           </span>
         </div>
 
-        <div className="my-12 lg:my-0 max-w-md">
-          <div className="w-12 h-1 bg-lime mb-6" aria-hidden="true" />
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl leading-[1.06] tracking-tight text-paper">
+        <div className="my-14 lg:my-0 max-w-lg">
+          <div className="w-10 h-px bg-ds-aloe-10 mb-7" aria-hidden="true" />
+          <h1 className="font-display font-light display-thin text-4xl sm:text-5xl lg:text-[54px] leading-[1.06] text-ds-on-dark">
             One account. Every meal slot in Bandar Sunway.
           </h1>
-          <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+          <p className="mt-6 text-sm sm:text-base font-light text-ds-shade-40 leading-relaxed max-w-md">
             Students start at 100 Trust Score with full 20% first-spin access.
             Vendors fill quiet seats without discounting peak hours.
           </p>
         </div>
 
-        <div className="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-muted">
+        <div className="pt-6 border-t border-ds-hairline-dark flex items-center justify-between text-xs text-ds-link-cool-1">
           <span>Verified campus access</span>
-          <span className="text-lime font-display font-bold">Trust 100</span>
+          <span className="text-ds-aloe-10 font-medium tabular-nums">
+            Trust 100
+          </span>
         </div>
       </section>
 
-      {/* Right: Stark Paper Form Band */}
-      <section className="bg-paper text-void px-6 py-10 sm:px-12 sm:py-14 flex flex-col justify-center">
+      {/* Right: Warm Cream Editorial Auth Band */}
+      <section className="bg-ds-canvas-cream text-ds-ink px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
         <div className="w-full max-w-sm mx-auto">
-          <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-void">
+          <h2 className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-ink">
             Create account
           </h2>
-          <p className="mt-1.5 text-sm text-[#5A5E66]">
+          <p className="mt-2 text-sm text-ds-shade-60">
             Choose your role to get started.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
               <label
                 htmlFor="reg-role"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Account type
               </label>
@@ -131,7 +133,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-campus"
-                  className="block text-xs font-semibold text-void mb-1.5"
+                  className="block text-xs font-medium text-ds-shade-70 mb-1.5"
                 >
                   Campus
                 </label>
@@ -153,7 +155,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-name"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Full name
               </label>
@@ -174,7 +176,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-email"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Email
               </label>
@@ -197,7 +199,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-password"
-                className="block text-xs font-semibold text-void mb-1.5"
+                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
               >
                 Password
               </label>
@@ -217,7 +219,7 @@ export default function RegisterPage() {
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 border border-danger bg-danger/5 text-danger text-xs font-medium"
+                className="px-3.5 py-2.5 border border-danger bg-ds-canvas-light text-danger text-xs font-medium"
               >
                 {error}
               </div>
@@ -226,17 +228,17 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 bg-void text-paper font-display font-bold text-sm tracking-tight rounded-[2px] hover:bg-[#222222] transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full py-3 px-4 bg-ds-primary text-ds-on-primary font-medium text-sm tracking-tight rounded-[2px] hover:bg-ds-shade-70 transition-colors cursor-pointer disabled:opacity-50"
             >
               {submitting ? "Creating account..." : "Create account"}
             </button>
           </form>
 
-          <p className="mt-6 text-xs text-[#5A5E66]">
+          <p className="mt-7 text-xs text-ds-shade-60">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-void underline underline-offset-4 hover:text-black"
+              className="font-medium text-ds-ink underline underline-offset-4 hover:text-ds-shade-60"
             >
               Sign in
             </Link>

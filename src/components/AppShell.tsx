@@ -102,15 +102,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   if (isAuthPage) {
-    return <div className="min-h-screen bg-void text-paper">{children}</div>;
+    return (
+      <div className="min-h-screen bg-ds-canvas-night text-ds-on-dark">
+        {children}
+      </div>
+    );
   }
 
   const trustScore = typeof user?.trustScore === "number" ? user.trustScore : 100;
   const trustClass =
     trustScore >= 90
-      ? "text-lime"
+      ? "text-ds-aloe-10"
       : trustScore >= 80
-      ? "text-paper"
+      ? "text-ds-on-dark"
       : "text-danger";
 
   const navLinkClass = (href: string) => {
@@ -118,14 +122,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       href === "/"
         ? pathname === "/"
         : pathname === href || pathname?.startsWith(`${href}/`);
-    return `text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-      active ? "text-lime" : "text-muted hover:text-paper"
+    return `text-xs sm:text-sm font-normal whitespace-nowrap transition-colors ${
+      active
+        ? "text-ds-aloe-10"
+        : "text-ds-link-cool-1 hover:text-ds-on-dark"
     }`;
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-void text-paper">
-      <header className="sticky top-0 z-40 w-full h-14 bg-void border-b border-white/10">
+    <div className="min-h-screen flex flex-col bg-ds-canvas-night text-ds-on-dark">
+      <header className="sticky top-0 z-40 w-full h-14 bg-ds-canvas-night border-b border-ds-hairline-dark">
         <div className="w-full h-full px-3.5 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Brand */}
           <Link
@@ -136,18 +142,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ? "/vendor"
                 : "/"
             }
-            className="flex items-center gap-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-lime shrink-0"
+            className="flex items-center gap-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-ds-aloe-10 shrink-0"
           >
             <span
-              className="w-6 h-6 bg-lime text-void flex items-center justify-center shrink-0"
+              className="w-6 h-6 bg-ds-aloe-10 text-ds-primary flex items-center justify-center shrink-0 rounded-[2px]"
               aria-hidden="true"
             >
-              <Disc3 className="w-4 h-4" />
+              <Disc3 className="w-3.5 h-3.5" />
             </span>
-            <span className="font-display font-extrabold text-sm sm:text-base tracking-tight text-paper whitespace-nowrap">
+            <span className="font-display font-medium text-sm sm:text-base tracking-tight text-ds-on-dark whitespace-nowrap">
               SpinEat
             </span>
-            <span className="text-xs text-muted hidden sm:inline">Sunway</span>
+            <span className="text-xs text-ds-link-cool-1 hidden sm:inline">
+              Sunway
+            </span>
           </Link>
 
           {/* Strict Role-Aware Navigation */}
@@ -156,7 +164,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 sm:gap-6 min-w-0"
           >
             {!authLoaded ? (
-              <span className="text-xs text-muted">Loading</span>
+              <span className="text-xs text-ds-shade-40">Loading</span>
             ) : !user ? (
               <>
                 <Link href="/login" className={navLinkClass("/login")}>
@@ -164,7 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link
                   href="/register"
-                  className="px-3 py-1.5 bg-lime text-void text-xs font-bold tracking-tight rounded-[2px] hover:bg-lime-hover transition-colors whitespace-nowrap"
+                  className="px-3.5 py-1.5 bg-ds-aloe-10 text-ds-primary text-xs font-medium tracking-tight rounded-[2px] hover:bg-ds-pistachio-10 transition-colors whitespace-nowrap"
                 >
                   Create account
                 </Link>
@@ -175,12 +183,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Spin
                 </Link>
                 <span
-                  className="text-xs text-muted border-l border-white/10 pl-2.5 sm:pl-4 flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-xs text-ds-shade-40 border-l border-ds-hairline-dark pl-2.5 sm:pl-4 flex items-center gap-1.5 whitespace-nowrap"
                   aria-label={`Trust Score ${trustScore} out of 100`}
                 >
                   <span>Trust</span>
                   <span
-                    className={`font-display font-bold text-sm tabular-nums ${trustClass}`}
+                    className={`font-display font-medium text-sm tabular-nums ${trustClass}`}
                   >
                     {trustScore}
                   </span>
@@ -190,7 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-paper transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>
@@ -206,7 +214,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-paper border-l border-white/10 pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark border-l border-ds-hairline-dark pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>
@@ -228,7 +236,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-paper border-l border-white/10 pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark border-l border-ds-hairline-dark pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>

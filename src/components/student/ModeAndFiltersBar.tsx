@@ -41,7 +41,7 @@ export function ModeAndFiltersBar({
   return (
     <section
       aria-label="Meal slot and dining filters"
-      className="w-full bg-band border-b border-white/10"
+      className="w-full bg-ds-canvas-night-elevated border-b border-ds-hairline-dark"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-3">
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
