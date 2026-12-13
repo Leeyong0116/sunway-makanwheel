@@ -18,8 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Design system
 
-Read `DESIGN.md` at the repo root before authoring or modifying any UI. SpinEat Sunway uses the **Shopify (`shopify`)** two-track design system (`src/app/design-tokens.css`):
-- **Night track**: Pure black `#000000` (`bg-void` / `bg-ds-canvas-night`), `#0a0a0a` (`bg-band` / `bg-ds-canvas-night-elevated`), and deep slate `#1e2c31` (`bg-band-alt` / `border-ds-hairline-dark`).
-- **Editorial & transactional track**: Pure white `#ffffff` (`bg-ds-canvas-light`), warm cream `#fbfbf5` (`bg-paper` / `bg-ds-canvas-cream`), `#c1fbd4` Aloe Mint (`bg-lime` / `bg-ds-aloe-10`), and `#d4f9e0` Pistachio Mint (`bg-ds-pistachio-10`).
-- **Typography**: `Inter` Variable with `font-feature-settings: "ss03"` globally and refined thin-weight (`300`/`330`) monumental display headings.
-- **Layout constraints**: Full-screen / full-bleed color bands, zero nested `div`-in-`div` rounded cards, zero drop shadows, sharp `0px`–`2px` edges, and `<select>` dropdowns (`.select-dark` / `.select-light`) instead of pill button strips.
+Read `DESIGN.md` at the repo root before authoring or modifying any UI. SpinEat Sunway uses the **Apple (`apple`)** Light-first / Dark-adaptive design system (`src/app/design-tokens.css` & `src/app/globals.css`):
+- **Light Mode (default)**: Pure white `#ffffff` (`bg-page`), cool light grey `#f5f5f7` (`bg-band`), pearl `#fafafc` (`bg-band-alt`), `#1d1d1f` ink (`text-fg`), `#6e6e73` secondary (`text-fg-muted`), `#0071e3` Apple Blue (`bg-accent` / `text-accent`), `#e0e0e0` hairlines (`border-hairline`).
+- **Dark Mode (`html[data-theme="dark"]`)**: Pure black `#000000` (`bg-page`), near-black `#1d1d1f` (`bg-band`), tile slate `#272729` (`bg-band-alt`), `#ffffff` ink (`text-fg`), `#a1a1a6` secondary (`text-fg-muted`), `#2997ff` Apple Blue (`bg-accent` / `text-accent`), `#333333` hairlines (`border-hairline`).
+- **Typography**: `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), sans-serif`, `font-semibold` display (`-0.02em` tracking) and `400` body.
+- **Layout constraints**: Full-bleed Apple color bands, zero nested `div`-in-`div` rounded cards, zero drop shadows, sharp architectural edges (`0px`–`4px`), theme-adaptive `.select-apple` / `.input-apple` controls, and always-clickable `Home` navigation + Light/Dark toggle.

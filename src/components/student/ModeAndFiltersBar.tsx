@@ -41,19 +41,19 @@ export function ModeAndFiltersBar({
   return (
     <section
       aria-label="Meal slot and dining filters"
-      className="w-full bg-ds-canvas-night-elevated border-b border-ds-hairline-dark"
+      className="w-full bg-band border-b border-hairline"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-3">
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {/* Meal Slot */}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Meal slot</span>
+            <span className="text-[11px] text-fg-muted">Meal slot</span>
             <select
               aria-label="Meal slot"
               value={mealSlot}
               disabled={disabled}
               onChange={(e) => onMealSlotChange(e.target.value as MealSlot)}
-              className="select-dark w-full"
+              className="select-apple w-full"
             >
               {MEAL_SLOT_OPTIONS.map((slot) => (
                 <option key={slot.id} value={slot.id}>
@@ -65,7 +65,7 @@ export function ModeAndFiltersBar({
 
           {/* Party Size (Solo / Squad) */}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Party size</span>
+            <span className="text-[11px] text-fg-muted">Party size</span>
             <select
               aria-label="Party size"
               value={String(filters.partySize)}
@@ -78,7 +78,7 @@ export function ModeAndFiltersBar({
                   mode: size === 1 ? "solo" : "squad",
                 });
               }}
-              className="select-dark w-full"
+              className="select-apple w-full"
             >
               <option value="1">Solo (1)</option>
               <option value="2">Squad (2)</option>
@@ -91,7 +91,7 @@ export function ModeAndFiltersBar({
 
           {/* Dietary */}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Dietary</span>
+            <span className="text-[11px] text-fg-muted">Dietary</span>
             <select
               aria-label="Dietary preference"
               value={currentDietary}
@@ -103,7 +103,7 @@ export function ModeAndFiltersBar({
                   dietary: val === "any" ? [] : [val as DietaryTag],
                 });
               }}
-              className="select-dark w-full"
+              className="select-apple w-full"
             >
               <option value="any">Any diet</option>
               <option value="halal">Halal only</option>
@@ -114,7 +114,7 @@ export function ModeAndFiltersBar({
 
           {/* Distance Ring */}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Distance</span>
+            <span className="text-[11px] text-fg-muted">Distance</span>
             <select
               aria-label="Sunway distance ring"
               value={String(filters.maxDistanceKm)}
@@ -125,7 +125,7 @@ export function ModeAndFiltersBar({
                   maxDistanceKm: Number(e.target.value) as DistanceRing,
                 })
               }
-              className="select-dark w-full"
+              className="select-apple w-full"
             >
               <option value="1.5">Walk ≤1.5 km</option>
               <option value="5">Grab ≤5 km</option>
@@ -135,7 +135,7 @@ export function ModeAndFiltersBar({
 
           {/* Budget */}
           <label className="flex flex-col gap-1 col-span-2 sm:col-span-1">
-            <span className="text-[11px] text-muted">Budget</span>
+            <span className="text-[11px] text-fg-muted">Budget</span>
             <select
               aria-label="Budget per person"
               value={filters.budget}
@@ -146,7 +146,7 @@ export function ModeAndFiltersBar({
                   budget: e.target.value as BudgetTier,
                 })
               }
-              className="select-dark w-full"
+              className="select-apple w-full"
             >
               <option value="any">Any budget</option>
               <option value="under-15">≤ RM15</option>

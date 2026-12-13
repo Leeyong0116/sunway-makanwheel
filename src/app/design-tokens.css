@@ -1,49 +1,32 @@
 @theme {
-  /* Shopify (shopify) Two-Track Palette */
-  --color-ds-primary: #000000;
-  --color-ds-ink: #000000;
-  --color-ds-on-primary: #ffffff;
-  --color-ds-on-dark: #ffffff;
-  --color-ds-canvas-night: #000000;
-  --color-ds-canvas-night-elevated: #0a0a0a;
-  --color-ds-canvas-light: #ffffff;
-  --color-ds-canvas-cream: #fbfbf5;
-  --color-ds-surface-elevated-dark: #1e2c31;
+  /* Apple (apple) Core Palette */
+  --color-ds-primary: #0066cc;
+  --color-ds-primary-focus: #0071e3;
+  --color-ds-primary-on-dark: #2997ff;
+  --color-ds-ink: #1d1d1f;
+  --color-ds-ink-secondary: #6e6e73;
+  --color-ds-canvas: #ffffff;
+  --color-ds-canvas-parchment: #f5f5f7;
+  --color-ds-surface-pearl: #fafafc;
+  --color-ds-surface-tile-1: #272729;
+  --color-ds-surface-black: #000000;
+  --color-ds-hairline: #e0e0e0;
+  --color-ds-divider-soft: #f0f0f0;
 
-  --color-ds-shade-30: #d4d4d8;
-  --color-ds-shade-40: #a1a1aa;
-  --color-ds-shade-50: #71717a;
-  --color-ds-shade-60: #52525b;
-  --color-ds-shade-70: #3f3f46;
-
-  --color-ds-hairline-light: #e4e4e7;
-  --color-ds-hairline-dark: #1e2c31;
-
-  --color-ds-aloe-10: #c1fbd4;
-  --color-ds-pistachio-10: #d4f9e0;
-
-  --color-ds-link-cool-1: #9dabad;
-  --color-ds-link-cool-2: #9797a2;
-  --color-ds-link-cool-3: #bdbdca;
-  --color-ds-link-mint: #99b3ad;
-
-  /* Typography */
-  --font-ds-display: var(--font-inter), Helvetica, Arial, sans-serif;
-  --font-ds-sans: var(--font-inter), Helvetica, Arial, sans-serif;
+  /* Apple Typography */
+  --font-ds-hero-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-ds-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
 
   /* Type Scale */
-  --text-ds-hero: clamp(2.5rem, 5vw, 4.5rem);
-  --text-ds-section: clamp(1.75rem, 3vw, 2.75rem);
+  --text-ds-hero: clamp(2.5rem, 5vw, 4rem);
+  --text-ds-section: clamp(1.75rem, 3vw, 2.5rem);
   --text-ds-title: 1.375rem;
   --text-ds-body: 0.9375rem;
   --text-ds-caption: 0.8125rem;
 
-  /* Architectural Radii (sharp 0-2px for full-bleed bands) */
+  /* Architectural Radii */
   --radius-ds-none: 0px;
   --radius-ds-sharp: 2px;
+  --radius-ds-control: 4px;
   --radius-ds-full: 9999px;
-
-  /* Spacing Rhythm */
-  --spacing-ds-band-y: 3.5rem;
-  --spacing-ds-gutter: 1.5rem;
 }

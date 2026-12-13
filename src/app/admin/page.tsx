@@ -175,29 +175,29 @@ export default function AdminConsolePage() {
 
   if (accessDenied) {
     return (
-      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
+      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center">
         <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-20">
-          <p className="font-display font-light display-thin text-6xl sm:text-7xl text-danger tabular-nums">
+          <p className="font-display font-semibold text-6xl sm:text-7xl text-danger tabular-nums">
             403
           </p>
-          <h1 className="mt-4 font-display font-light display-thin text-3xl sm:text-5xl text-ds-on-dark">
+          <h1 className="mt-4 font-display font-semibold text-3xl sm:text-5xl tracking-tight text-fg">
             Access Denied
           </h1>
-          <p className="mt-3 text-sm text-ds-shade-40 max-w-md">
+          <p className="mt-3 text-sm text-fg-muted max-w-md">
             This console is restricted to SpinEat Sunway platform
             administrators. Sign in with an Admin account or return to the
-            student Spin stage.
+            Home page.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/"
-              className="px-5 py-2.5 bg-ds-aloe-10 text-ds-primary text-sm font-medium rounded-[2px] hover:bg-ds-pistachio-10 transition-colors"
+              className="px-5 py-2.5 bg-accent text-white text-sm font-medium rounded-[4px] hover:bg-accent-hover transition-colors"
             >
-              Back to Spin
+              Back to Home
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2.5 border border-ds-hairline-dark text-ds-on-dark text-sm font-medium rounded-[2px] hover:border-ds-on-dark transition-colors"
+              className="px-5 py-2.5 border border-hairline text-fg text-sm font-medium rounded-[4px] hover:border-accent hover:text-accent transition-colors"
             >
               Sign in as Admin
             </Link>
@@ -209,12 +209,12 @@ export default function AdminConsolePage() {
 
   if (loading && !overview) {
     return (
-      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
+      <section className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center">
         <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-20">
-          <p className="font-display font-light display-thin text-2xl text-ds-on-dark">
+          <p className="font-display font-semibold text-2xl text-fg">
             Loading Admin Console
           </p>
-          <p className="mt-2 text-sm text-ds-shade-40">
+          <p className="mt-2 text-sm text-fg-muted">
             Fetching live platform metrics, vendors, accounts, and audit logs.
           </p>
         </div>
@@ -223,15 +223,15 @@ export default function AdminConsolePage() {
   }
 
   return (
-    <div className="w-full min-w-0 overflow-x-hidden">
+    <div className="w-full min-w-0 overflow-x-hidden bg-page text-fg">
       {/* Inline Status Hairline Bar */}
       {feedback && (
         <div
           role="status"
           className={`w-full border-b ${
             feedback.type === "error"
-              ? "bg-danger text-ds-on-dark border-danger"
-              : "bg-ds-aloe-10 text-ds-primary border-ds-aloe-10"
+              ? "bg-danger text-white border-danger"
+              : "bg-accent text-white border-accent"
           }`}
         >
           <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-xs font-medium">

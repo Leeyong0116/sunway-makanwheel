@@ -172,15 +172,15 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
   return (
     <section
       aria-label="Arrival check-in bar"
-      className="w-full min-w-0 overflow-x-hidden bg-ds-aloe-10 text-ds-ink border-b border-ds-hairline-light"
+      className="w-full min-w-0 overflow-x-hidden bg-band text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-7">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
-            <h2 className="font-display font-light display-thin text-2xl sm:text-3xl text-ds-ink leading-tight">
+            <h2 className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-fg leading-tight">
               Check-in counter
             </h2>
-            <p className="mt-1 text-sm text-ds-ink/75">
+            <p className="mt-1 text-sm text-fg-muted">
               Verify arrival to confirm the exact student discount and award +3
               trust.
             </p>
@@ -205,13 +205,13 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
                 setCodeInput(digits);
                 if (feedback) setFeedback(null);
               }}
-              className="input-light w-40 sm:w-44 h-11 font-display font-medium text-lg tracking-[0.2em] tabular-nums bg-ds-canvas-light border-ds-ink placeholder:font-sans placeholder:font-normal placeholder:text-sm placeholder:tracking-normal"
+              className="input-apple w-40 sm:w-44 h-11 font-display font-semibold text-lg tracking-[0.2em] tabular-nums placeholder:font-sans placeholder:font-normal placeholder:text-sm placeholder:tracking-normal"
             />
 
             <button
               type="submit"
               disabled={submitting}
-              className="h-11 px-5 rounded-[2px] bg-ds-primary hover:bg-ds-surface-elevated-dark text-ds-on-primary text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+              className="h-11 px-5 rounded-[4px] bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer shrink-0"
             >
               {submitting ? "Verifying..." : "Verify arrival"}
             </button>
@@ -219,7 +219,7 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
             <button
               type="button"
               onClick={() => void handleToggleCamera()}
-              className="h-11 px-4 rounded-[2px] border border-ds-ink bg-transparent hover:bg-ds-pistachio-10 text-ds-ink text-sm font-medium transition-colors inline-flex items-center gap-2 cursor-pointer shrink-0"
+              className="h-11 px-4 rounded-[4px] border border-hairline bg-page hover:bg-band-alt text-fg text-sm font-medium transition-colors inline-flex items-center gap-2 cursor-pointer shrink-0"
             >
               {cameraActive ? (
                 <>
@@ -237,12 +237,12 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
         </div>
 
         {cameraActive && (
-          <div className="mt-5 pt-5 border-t border-ds-ink/20">
+          <div className="mt-5 pt-5 border-t border-hairline">
             <div
               id={QR_READER_ELEMENT_ID}
-              className="w-full max-w-[320px] bg-ds-canvas-night text-ds-on-dark"
+              className="w-full max-w-[320px] bg-inverse text-fg-inverse"
             />
-            <p className="mt-2 text-xs font-medium text-ds-ink/80">
+            <p className="mt-2 text-xs font-medium text-fg-muted">
               {cameraStarting
                 ? "Starting camera..."
                 : "Point the camera at the student's SpinEat QR pass."}
@@ -253,10 +253,8 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
         {feedback && (
           <p
             role="status"
-            className={`mt-4 pt-3.5 border-t border-ds-ink/20 text-sm font-medium ${
-              feedback.type === "error"
-                ? "text-ds-ink underline"
-                : "text-ds-ink"
+            className={`mt-4 pt-3.5 border-t border-hairline text-sm font-medium ${
+              feedback.type === "error" ? "text-danger" : "text-ok"
             }`}
           >
             {feedback.text}

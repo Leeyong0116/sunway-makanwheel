@@ -215,8 +215,8 @@ export default function VendorPortalPage() {
 
   if (loading) {
     return (
-      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center justify-center px-5">
-        <p className="font-display font-light display-thin text-xl text-ds-shade-40">
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center justify-center px-5">
+        <p className="font-display font-semibold text-lg text-fg-muted">
           Loading vendor counter...
         </p>
       </div>
@@ -225,21 +225,29 @@ export default function VendorPortalPage() {
 
   if (authError === "unauth") {
     return (
-      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
-          <h1 className="font-display font-light display-thin text-3xl sm:text-5xl text-ds-on-dark">
+          <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl text-fg">
             Vendor sign-in required
           </h1>
-          <p className="mt-3 text-sm text-ds-shade-40 max-w-md">
+          <p className="mt-3 text-sm text-fg-muted max-w-md">
             Sign in with a partner vendor or admin account to manage live
             check-ins and meal slot quotas.
           </p>
-          <Link
-            href="/login"
-            className="mt-6 inline-flex items-center h-11 px-6 rounded-[2px] bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink text-sm font-medium transition-colors"
-          >
-            Sign in
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              href="/login"
+              className="inline-flex items-center h-11 px-6 rounded-[4px] bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center h-11 px-6 rounded-[4px] border border-hairline bg-band hover:bg-band-alt text-fg text-sm font-medium transition-colors"
+            >
+              Back to Home
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -247,20 +255,20 @@ export default function VendorPortalPage() {
 
   if (authError === "forbidden") {
     return (
-      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
-          <h1 className="font-display font-light display-thin text-3xl sm:text-5xl text-danger">
+          <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl text-danger">
             403 Access denied
           </h1>
-          <p className="mt-3 text-sm text-ds-shade-40 max-w-md">
+          <p className="mt-3 text-sm text-fg-muted max-w-md">
             This portal is restricted to verified Sunway partner vendors and
             platform administrators.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center h-11 px-6 rounded-[2px] bg-ds-canvas-cream text-ds-ink text-sm font-medium transition-colors"
+            className="mt-6 inline-flex items-center h-11 px-6 rounded-[4px] bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors"
           >
-            Return to Student Spin
+            Back to Home
           </Link>
         </div>
       </div>
@@ -269,21 +277,29 @@ export default function VendorPortalPage() {
 
   if (loadError || !data) {
     return (
-      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-ds-canvas-night text-ds-on-dark flex items-center">
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-page text-fg flex items-center">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
-          <h1 className="font-display font-light display-thin text-2xl sm:text-3xl text-ds-on-dark">
+          <h1 className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-fg">
             Unable to load vendor dashboard
           </h1>
-          <p className="mt-2 text-sm text-ds-shade-40">
+          <p className="mt-2 text-sm text-fg-muted">
             {loadError ?? "No vendor data available."}
           </p>
-          <button
-            type="button"
-            onClick={() => void fetchDashboard(selectedVendorId, selectedSlot)}
-            className="mt-5 h-10 px-5 rounded-[2px] bg-ds-aloe-10 hover:bg-ds-pistachio-10 text-ds-ink text-sm font-medium cursor-pointer"
-          >
-            Retry
-          </button>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void fetchDashboard(selectedVendorId, selectedSlot)}
+              className="h-10 px-5 rounded-[4px] bg-accent hover:bg-accent-hover text-white text-sm font-medium cursor-pointer"
+            >
+              Retry
+            </button>
+            <Link
+              href="/"
+              className="inline-flex items-center h-10 px-5 rounded-[4px] border border-hairline bg-band hover:bg-band-alt text-fg text-sm font-medium transition-colors"
+            >
+              Back to Home
+            </Link>
+          </div>
         </div>
       </div>
     );

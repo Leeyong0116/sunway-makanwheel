@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Disc3 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 const CAMPUSES = [
   "Sunway University",
@@ -64,47 +64,43 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen w-full grid lg:grid-cols-2">
-      {/* Left: Pure Black Cinematic Night Band */}
-      <section className="bg-ds-canvas-night text-ds-on-dark px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-ds-hairline-dark">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="w-7 h-7 bg-ds-aloe-10 text-ds-primary flex items-center justify-center shrink-0 rounded-[2px]"
-            aria-hidden="true"
+    <div className="min-h-[calc(100vh-3.25rem)] w-full grid lg:grid-cols-2">
+      {/* Left: Full-bleed Apple Light Grey / Dark Slate Band */}
+      <section className="bg-band text-fg px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-hairline">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline underline-offset-4"
           >
-            <Disc3 className="w-4 h-4" />
-          </span>
-          <span className="font-display font-medium text-base tracking-tight text-ds-on-dark">
-            SpinEat Sunway
-          </span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
-        <div className="my-14 lg:my-0 max-w-lg">
-          <div className="w-10 h-px bg-ds-aloe-10 mb-7" aria-hidden="true" />
-          <h1 className="font-display font-light display-thin text-4xl sm:text-5xl lg:text-[54px] leading-[1.06] text-ds-on-dark">
+        <div className="my-12 lg:my-0 max-w-lg">
+          <div className="w-10 h-0.5 bg-accent mb-6" aria-hidden="true" />
+          <h1 className="font-display font-semibold text-4xl sm:text-5xl leading-[1.08] tracking-tight text-fg">
             One account. Every meal slot in Bandar Sunway.
           </h1>
-          <p className="mt-6 text-sm sm:text-base font-light text-ds-shade-40 leading-relaxed max-w-md">
+          <p className="mt-5 text-sm sm:text-base text-fg-muted leading-relaxed max-w-md">
             Students start at 100 Trust Score with full 20% first-spin access.
             Vendors fill quiet seats without discounting peak hours.
           </p>
         </div>
 
-        <div className="pt-6 border-t border-ds-hairline-dark flex items-center justify-between text-xs text-ds-link-cool-1">
+        <div className="pt-6 border-t border-hairline flex items-center justify-between text-xs text-fg-muted">
           <span>Verified campus access</span>
-          <span className="text-ds-aloe-10 font-medium tabular-nums">
-            Trust 100
-          </span>
+          <span className="text-ok font-medium tabular-nums">Trust 100</span>
         </div>
       </section>
 
-      {/* Right: Warm Cream Editorial Auth Band */}
-      <section className="bg-ds-canvas-cream text-ds-ink px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
+      {/* Right: Full-bleed Pure White / Pure Black Form Band */}
+      <section className="bg-page text-fg px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
         <div className="w-full max-w-sm mx-auto">
-          <h2 className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-ink">
+          <h2 className="font-display font-semibold text-3xl sm:text-4xl tracking-tight text-fg">
             Create account
           </h2>
-          <p className="mt-2 text-sm text-ds-shade-60">
+          <p className="mt-2 text-sm text-fg-muted">
             Choose your role to get started.
           </p>
 
@@ -112,7 +108,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-role"
-                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
+                className="block text-xs font-medium text-fg mb-1.5"
               >
                 Account type
               </label>
@@ -122,7 +118,7 @@ export default function RegisterPage() {
                 onChange={(e) =>
                   setRole(e.target.value as "STUDENT" | "VENDOR")
                 }
-                className="select-light w-full"
+                className="select-apple w-full"
               >
                 <option value="STUDENT">Student</option>
                 <option value="VENDOR">Vendor</option>
@@ -133,7 +129,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-campus"
-                  className="block text-xs font-medium text-ds-shade-70 mb-1.5"
+                  className="block text-xs font-medium text-fg mb-1.5"
                 >
                   Campus
                 </label>
@@ -141,7 +137,7 @@ export default function RegisterPage() {
                   id="reg-campus"
                   value={campus}
                   onChange={(e) => setCampus(e.target.value)}
-                  className="select-light w-full"
+                  className="select-apple w-full"
                 >
                   {CAMPUSES.map((c) => (
                     <option key={c} value={c}>
@@ -155,7 +151,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-name"
-                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
+                className="block text-xs font-medium text-fg mb-1.5"
               >
                 Full name
               </label>
@@ -169,14 +165,14 @@ export default function RegisterPage() {
                 placeholder={
                   role === "STUDENT" ? "Wei Lin Tan" : "Kopi & Kaya Geo"
                 }
-                className="input-light w-full"
+                className="input-apple w-full"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reg-email"
-                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
+                className="block text-xs font-medium text-fg mb-1.5"
               >
                 Email
               </label>
@@ -192,14 +188,14 @@ export default function RegisterPage() {
                     ? "you@imail.sunway.edu.my"
                     : "owner@yourshop.my"
                 }
-                className="input-light w-full"
+                className="input-apple w-full"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reg-password"
-                className="block text-xs font-medium text-ds-shade-70 mb-1.5"
+                className="block text-xs font-medium text-fg mb-1.5"
               >
                 Password
               </label>
@@ -212,14 +208,14 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="input-light w-full"
+                className="input-apple w-full"
               />
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 border border-danger bg-ds-canvas-light text-danger text-xs font-medium"
+                className="px-3.5 py-2.5 border border-danger text-danger text-xs font-medium"
               >
                 {error}
               </div>
@@ -228,17 +224,17 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 bg-ds-primary text-ds-on-primary font-medium text-sm tracking-tight rounded-[2px] hover:bg-ds-shade-70 transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full py-3 px-4 bg-accent text-white font-medium text-sm tracking-tight rounded-[4px] hover:bg-accent-hover transition-colors cursor-pointer disabled:opacity-50"
             >
               {submitting ? "Creating account..." : "Create account"}
             </button>
           </form>
 
-          <p className="mt-7 text-xs text-ds-shade-60">
+          <p className="mt-7 text-xs text-fg-muted">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-medium text-ds-ink underline underline-offset-4 hover:text-ds-shade-60"
+              className="font-medium text-accent hover:underline underline-offset-4"
             >
               Sign in
             </Link>

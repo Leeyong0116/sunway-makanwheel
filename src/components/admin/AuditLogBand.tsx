@@ -44,15 +44,15 @@ export function AuditLogBand({
   return (
     <section
       aria-label="Audit log feed"
-      className="w-full min-w-0 overflow-x-hidden bg-ds-canvas-night text-ds-on-dark"
+      className="w-full min-w-0 overflow-x-hidden bg-band text-fg"
     >
       <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 py-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ds-hairline-dark">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-hairline">
           <div>
-            <h2 className="font-display font-light display-thin text-3xl sm:text-4xl text-ds-on-dark">
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl tracking-tight text-fg">
               Audit Log
             </h2>
-            <p className="mt-1.5 text-sm text-ds-shade-40">
+            <p className="mt-1.5 text-sm text-fg-muted">
               Chronological record of admin and system governance events.
             </p>
           </div>
@@ -65,7 +65,7 @@ export function AuditLogBand({
               id="admin-audit-limit"
               value={String(limit)}
               onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="select-dark"
+              className="select-apple"
             >
               <option value="25">Latest 25 events</option>
               <option value="50">Latest 50 events</option>
@@ -77,7 +77,7 @@ export function AuditLogBand({
         <div className="w-full max-w-full overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-ds-hairline-dark text-xs font-medium text-ds-shade-40">
+              <tr className="border-b border-hairline text-xs font-medium text-fg-muted">
                 <th className="py-3.5 pr-4">Timestamp</th>
                 <th className="py-3.5 px-4">Actor</th>
                 <th className="py-3.5 px-4">Action</th>
@@ -85,12 +85,12 @@ export function AuditLogBand({
                 <th className="py-3.5 pl-4">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ds-hairline-dark text-sm">
+            <tbody className="divide-y divide-hairline text-sm">
               {logs.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="py-10 text-center text-sm text-ds-shade-40"
+                    className="py-10 text-center text-sm text-fg-muted"
                   >
                     No audit log entries recorded yet.
                   </td>
@@ -99,28 +99,28 @@ export function AuditLogBand({
                 logs.map((entry) => (
                   <tr
                     key={entry.id}
-                    className="hover:bg-ds-canvas-night-elevated transition-colors"
+                    className="hover:bg-band-alt transition-colors"
                   >
-                    <td className="py-3.5 pr-4 align-top whitespace-nowrap text-xs text-ds-shade-40 tabular-nums">
+                    <td className="py-3.5 pr-4 align-top whitespace-nowrap text-xs text-fg-muted tabular-nums">
                       {formatTimestamp(entry.createdAt)}
                     </td>
                     <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                      <p className="text-xs font-medium text-ds-on-dark">
+                      <p className="text-xs font-medium text-fg">
                         {entry.actorName}
                       </p>
-                      <p className="text-[11px] text-ds-shade-50">
+                      <p className="text-[11px] text-fg-muted">
                         {entry.actorRole}
                       </p>
                     </td>
                     <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                      <span className="text-xs font-medium text-ds-aloe-10">
+                      <span className="text-xs font-medium text-accent">
                         {entry.action}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 align-top whitespace-nowrap text-xs text-ds-on-dark">
+                    <td className="py-3.5 px-4 align-top whitespace-nowrap text-xs text-fg">
                       {entry.targetType} #{entry.targetId.slice(0, 12)}
                     </td>
-                    <td className="py-3.5 pl-4 align-top text-xs text-ds-shade-40 max-w-md break-words">
+                    <td className="py-3.5 pl-4 align-top text-xs text-fg-muted max-w-md break-words">
                       {formatMetaDetails(entry.meta)}
                     </td>
                   </tr>

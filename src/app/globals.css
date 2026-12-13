@@ -1,161 +1,175 @@
 @import "tailwindcss";
 @import "./design-tokens.css";
 
+/* Light Mode (Default — crisp Apple white & light grey bands) */
 :root {
-  /* Semantic mappings onto Shopify two-track palette */
-  --bg-void: #000000;
-  --bg-band: #0a0a0a;
-  --bg-band-alt: #1e2c31;
-  --bg-paper: #fbfbf5;
-  --accent-lime: #c1fbd4;
-  --accent-lime-hover: #d4f9e0;
-  --ink-muted: #a1a1aa;
-  --accent-danger: #dc2626;
-  --hairline-dark: #1e2c31;
-  --hairline-light: #e4e4e7;
+  --bg-page: #ffffff;
+  --bg-band: #f5f5f7;
+  --bg-band-alt: #fafafc;
+  --bg-accent-band: #0071e3;
+  --bg-inverse: #1d1d1f;
+  --fg-primary: #1d1d1f;
+  --fg-secondary: #6e6e73;
+  --fg-inverse: #ffffff;
+  --accent: #0071e3;
+  --accent-hover: #0066cc;
+  --border-hairline: #e0e0e0;
+  --border-soft: #f0f0f0;
+  --status-ok: #1d8a4e;
+  --status-danger: #d70015;
+}
+
+/* Dark Mode (User-toggled via html[data-theme="dark"]) */
+html[data-theme="dark"] {
+  --bg-page: #000000;
+  --bg-band: #1d1d1f;
+  --bg-band-alt: #272729;
+  --bg-accent-band: #2997ff;
+  --bg-inverse: #f5f5f7;
+  --fg-primary: #ffffff;
+  --fg-secondary: #a1a1a6;
+  --fg-inverse: #1d1d1f;
+  --accent: #2997ff;
+  --accent-hover: #47a6ff;
+  --border-hairline: #333333;
+  --border-soft: #252527;
+  --status-ok: #30d158;
+  --status-danger: #ff453a;
 }
 
 @theme inline {
-  --color-void: var(--bg-void);
+  /* Apple Light/Dark Adaptive Semantic Utilities */
+  --color-page: var(--bg-page);
   --color-band: var(--bg-band);
   --color-band-alt: var(--bg-band-alt);
-  --color-paper: var(--bg-paper);
-  --color-lime: var(--accent-lime);
-  --color-lime-hover: var(--accent-lime-hover);
-  --color-muted: var(--ink-muted);
-  --color-danger: var(--accent-danger);
+  --color-accent-band: var(--bg-accent-band);
+  --color-inverse: var(--bg-inverse);
+  --color-fg: var(--fg-primary);
+  --color-fg-muted: var(--fg-secondary);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-hairline: var(--border-hairline);
+  --color-soft: var(--border-soft);
+  --color-ok: var(--status-ok);
+  --color-danger: var(--status-danger);
 
-  --font-sans: var(--font-inter), Helvetica, Arial, sans-serif;
-  --font-display: var(--font-inter), Helvetica, Arial, sans-serif;
+  /* Legacy aliases mapped cleanly onto Apple Light/Dark variables */
+  --color-void: var(--bg-page);
+  --color-paper: var(--bg-band);
+  --color-lime: var(--accent);
+  --color-lime-hover: var(--accent-hover);
+  --color-muted: var(--fg-secondary);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
 }
 
 html,
 body {
-  background-color: var(--bg-void);
-  color: #ffffff;
-  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
-  font-feature-settings: "ss03";
+  background-color: var(--bg-page);
+  color: var(--fg-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-/* Museum-grade thin-weight editorial display typography */
 .font-display {
-  font-family: var(--font-inter), Helvetica, Arial, sans-serif;
-  font-feature-settings: "ss03";
-  letter-spacing: -0.025em;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .display-thin {
-  font-weight: 330;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 ::selection {
-  background-color: var(--accent-lime);
-  color: #000000;
+  background-color: var(--accent);
+  color: #ffffff;
 }
 
-/* Sharp bespoke native <select> dropdowns (zero pill clutter, zero shadows) */
+/* Theme-adaptive Apple native <select> dropdown (zero pill clutter, zero shadows) */
+.select-apple,
+.select-light,
 .select-dark {
   appearance: none;
   -webkit-appearance: none;
-  background-color: #0a0a0a;
-  color: #ffffff;
-  border: 1px solid #1e2c31;
-  border-radius: 2px;
-  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
+  background-color: var(--bg-page);
+  color: var(--fg-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  padding: 0.5625rem 2.25rem 0.5625rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.25rem;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239dabad' stroke-width='1.75' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
+html[data-theme="dark"] .select-apple,
+html[data-theme="dark"] .select-light,
+html[data-theme="dark"] .select-dark {
+  background-color: #1d1d1f;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.select-apple:hover,
+.select-light:hover,
 .select-dark:hover {
-  border-color: #9dabad;
+  border-color: var(--fg-secondary);
 }
 
+.select-apple:focus,
+.select-light:focus,
 .select-dark:focus {
   outline: none;
-  border-color: #c1fbd4;
+  border-color: var(--accent);
 }
 
+.select-apple option,
+.select-light option,
 .select-dark option {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: var(--bg-page);
+  color: var(--fg-primary);
 }
 
-.select-light {
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: #ffffff;
-  color: #000000;
-  border: 1px solid #e4e4e7;
-  border-radius: 2px;
-  padding: 0.625rem 2.25rem 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.25rem;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='1.75' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  transition: border-color 140ms ease;
-}
-
-.select-light:hover {
-  border-color: #71717a;
-}
-
-.select-light:focus {
-  outline: none;
-  border-color: #000000;
-}
-
-/* Sharp architectural inputs */
+/* Theme-adaptive Apple input (zero shadows) */
+.input-apple,
+.input-light,
 .input-dark {
-  background-color: #0a0a0a;
-  color: #ffffff;
-  border: 1px solid #1e2c31;
-  border-radius: 2px;
-  padding: 0.625rem 0.875rem;
+  background-color: var(--bg-page);
+  color: var(--fg-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  padding: 0.5625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  transition: border-color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
+html[data-theme="dark"] .input-apple,
+html[data-theme="dark"] .input-light,
+html[data-theme="dark"] .input-dark {
+  background-color: #1d1d1f;
+}
+
+.input-apple::placeholder,
+.input-light::placeholder,
 .input-dark::placeholder {
-  color: #71717a;
+  color: var(--fg-secondary);
 }
 
+.input-apple:focus,
+.input-light:focus,
 .input-dark:focus {
   outline: none;
-  border-color: #c1fbd4;
-}
-
-.input-light {
-  background-color: #ffffff;
-  color: #000000;
-  border: 1px solid #e4e4e7;
-  border-radius: 2px;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  transition: border-color 140ms ease;
-}
-
-.input-light::placeholder {
-  color: #71717a;
-}
-
-.input-light:focus {
-  outline: none;
-  border-color: #000000;
+  border-color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

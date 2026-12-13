@@ -107,15 +107,15 @@ export function BookingQueue({
   return (
     <section
       aria-label="Live booking queue"
-      className="w-full min-w-0 overflow-x-hidden bg-ds-canvas-cream text-ds-ink border-b border-ds-hairline-light"
+      className="w-full min-w-0 overflow-x-hidden bg-page text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h2 className="font-display font-light display-thin text-2xl sm:text-3xl text-ds-ink leading-tight">
+            <h2 className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-fg leading-tight">
               Booking queue
             </h2>
-            <p className="mt-1 text-sm text-ds-shade-60">
+            <p className="mt-1 text-sm text-fg-muted">
               Live student reservations synced from PostgreSQL.
             </p>
           </div>
@@ -128,7 +128,7 @@ export function BookingQueue({
               id="booking-status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="select-light min-w-[180px]"
+              className="select-apple min-w-[180px]"
             >
               <option value="all">All statuses ({bookings.length})</option>
               <option value="active">
@@ -153,13 +153,13 @@ export function BookingQueue({
         {notice && (
           <div
             role="status"
-            className="mt-5 py-2.5 px-3.5 border border-ds-hairline-light bg-ds-canvas-light text-xs sm:text-sm font-medium text-ds-ink flex items-center justify-between gap-3"
+            className="mt-5 py-2.5 px-3.5 border border-hairline bg-band text-xs sm:text-sm font-medium text-fg flex items-center justify-between gap-3"
           >
             <span>{notice}</span>
             <button
               type="button"
               onClick={() => setNotice(null)}
-              className="text-xs font-medium underline cursor-pointer shrink-0"
+              className="text-xs font-medium text-accent hover:underline cursor-pointer shrink-0"
             >
               Dismiss
             </button>
@@ -168,11 +168,11 @@ export function BookingQueue({
 
         <div className="mt-6 w-full max-w-full overflow-x-auto">
           {visibleBookings.length === 0 ? (
-            <div className="py-10 border-t border-ds-hairline-light">
-              <p className="text-sm font-medium text-ds-ink">
+            <div className="py-10 border-t border-hairline">
+              <p className="text-sm font-medium text-fg">
                 No bookings match this status.
               </p>
-              <p className="mt-1 text-sm text-ds-shade-60">
+              <p className="mt-1 text-sm text-fg-muted">
                 New Sunway student reservations appear here immediately once
                 locked on the spin wheel.
               </p>
@@ -180,7 +180,7 @@ export function BookingQueue({
           ) : (
             <table className="w-full border-collapse text-left min-w-[740px]">
               <thead>
-                <tr className="border-y border-ds-hairline-light text-xs font-medium text-ds-shade-60">
+                <tr className="border-y border-hairline text-xs font-medium text-fg-muted">
                   <th className="py-3 pr-4">Student</th>
                   <th className="py-3 px-4">Party</th>
                   <th className="py-3 px-4">Code</th>
@@ -190,39 +190,39 @@ export function BookingQueue({
                   <th className="py-3 pl-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ds-hairline-light text-sm">
+              <tbody className="divide-y divide-soft text-sm">
                 {visibleBookings.map((booking) => {
                   const isBusy = busyId === booking.id;
                   return (
                     <tr
                       key={booking.id}
-                      className="hover:bg-ds-canvas-light transition-colors"
+                      className="hover:bg-band-alt transition-colors"
                     >
                       <td className="py-4 pr-4">
-                        <p className="font-medium text-ds-ink">
+                        <p className="font-medium text-fg">
                           {booking.studentName}
                         </p>
-                        <p className="text-xs text-ds-shade-50 mt-0.5">
+                        <p className="text-xs text-fg-muted mt-0.5">
                           {SLOT_LABELS[booking.mealSlot]} {booking.studentEmail}
                         </p>
                       </td>
 
-                      <td className="py-4 px-4 tabular-nums text-ds-ink">
+                      <td className="py-4 px-4 tabular-nums text-fg">
                         {booking.partySize === 1
                           ? "Solo (1)"
                           : `Squad (${booking.partySize})`}
                       </td>
 
-                      <td className="py-4 px-4 font-display font-medium text-base tracking-wider tabular-nums text-ds-ink">
+                      <td className="py-4 px-4 font-display font-semibold text-base tracking-wider tabular-nums text-fg">
                         {booking.checkInCode}
                       </td>
 
-                      <td className="py-4 px-4 font-display font-medium tabular-nums text-ds-ink">
+                      <td className="py-4 px-4 font-display font-semibold tabular-nums text-accent">
                         {booking.discountPercent}% off
                       </td>
 
                       <td className="py-4 px-4 tabular-nums">
-                        <p className="text-ds-ink font-medium">
+                        <p className="text-fg font-medium">
                           {formatClock(booking.arriveBy)}
                         </p>
                         {booking.latePingSent && booking.status === "active" ? (
@@ -230,7 +230,7 @@ export function BookingQueue({
                             +10m late ping sent
                           </p>
                         ) : (
-                          <p className="text-xs text-ds-shade-50 mt-0.5">
+                          <p className="text-xs text-fg-muted mt-0.5">
                             {booking.etaMinutes}m ETA
                           </p>
                         )}
@@ -242,15 +242,15 @@ export function BookingQueue({
                             booking.status === "no-show"
                               ? "text-danger"
                               : booking.status === "checked-in"
-                              ? "text-ds-ink"
-                              : "text-ds-shade-60"
+                              ? "text-ok"
+                              : "text-fg-muted"
                           }`}
                         >
                           {statusText(booking.status)}
                         </span>
                         {booking.noShowUndone &&
                           booking.status === "checked-in" && (
-                            <p className="text-[11px] text-ds-shade-50 mt-0.5">
+                            <p className="text-[11px] text-fg-muted mt-0.5">
                               Forgiven
                             </p>
                           )}
@@ -263,7 +263,7 @@ export function BookingQueue({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleCheckIn(booking)}
-                              className="h-8 px-3 rounded-[2px] bg-ds-primary hover:bg-ds-surface-elevated-dark text-ds-on-primary text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                              className="h-8 px-3 rounded-[4px] bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               Check in
                             </button>
@@ -271,7 +271,7 @@ export function BookingQueue({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleNoShow(booking)}
-                              className="h-8 px-3 rounded-[2px] border border-danger text-danger hover:bg-danger hover:text-ds-on-primary text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                              className="h-8 px-3 rounded-[4px] border border-danger text-danger hover:bg-danger hover:text-white text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               No-show
                             </button>
@@ -283,7 +283,7 @@ export function BookingQueue({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleUndo(booking)}
-                            className="h-8 px-3 rounded-[2px] border border-ds-ink text-ds-ink hover:bg-ds-primary hover:text-ds-on-primary text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                            className="h-8 px-3 rounded-[4px] border border-hairline bg-page hover:bg-band text-fg text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             Undo no-show
                           </button>
@@ -291,7 +291,7 @@ export function BookingQueue({
 
                         {(booking.status === "checked-in" ||
                           booking.status === "cancelled") && (
-                          <span className="text-xs text-ds-shade-50">
+                          <span className="text-xs text-fg-muted">
                             Resolved
                           </span>
                         )}

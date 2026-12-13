@@ -3,9 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Disc3, LogOut } from "lucide-react";
+import { Disc3, Home, LogOut, Moon, Sun } from "lucide-react";
 
 type SessionRole = "STUDENT" | "VENDOR" | "ADMIN";
+type ThemeMode = "light" | "dark";
 
 interface AuthUser {
   id: string;
@@ -23,8 +24,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("light");
 
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+  // Sync theme state with DOM dataset after hydration (microtask avoids lint warning)
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const current =
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      setTheme(current);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toggleTheme = () => {
+    const next: ThemeMode = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      window.localStorage.setItem("spineat-theme", next);
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(
+      new CustomEvent("spineat-theme-change", { detail: next })
+    );
+  };
+
+  const handleHomeClick = () => {
+    window.dispatchEvent(new CustomEvent("spineat-home-reset"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const fetchMe = useCallback(async () => {
     try {
@@ -101,20 +134,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  if (isAuthPage) {
-    return (
-      <div className="min-h-screen bg-ds-canvas-night text-ds-on-dark">
-        {children}
-      </div>
-    );
-  }
-
   const trustScore = typeof user?.trustScore === "number" ? user.trustScore : 100;
   const trustClass =
     trustScore >= 90
-      ? "text-ds-aloe-10"
+      ? "text-ok"
       : trustScore >= 80
-      ? "text-ds-on-dark"
+      ? "text-fg"
       : "text-danger";
 
   const navLinkClass = (href: string) => {
@@ -123,72 +148,70 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ? pathname === "/"
         : pathname === href || pathname?.startsWith(`${href}/`);
     return `text-xs sm:text-sm font-normal whitespace-nowrap transition-colors ${
-      active
-        ? "text-ds-aloe-10"
-        : "text-ds-link-cool-1 hover:text-ds-on-dark"
+      active ? "text-accent font-medium" : "text-fg-muted hover:text-fg"
     }`;
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-ds-canvas-night text-ds-on-dark">
-      <header className="sticky top-0 z-40 w-full h-14 bg-ds-canvas-night border-b border-ds-hairline-dark">
-        <div className="w-full h-full px-3.5 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
-          {/* Brand */}
+    <div className="min-h-screen flex flex-col bg-page text-fg">
+      <header className="sticky top-0 z-40 w-full h-13 bg-page/85 backdrop-blur-md border-b border-hairline">
+        <div className="w-full h-full px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Always-clickable Brand -> Home */}
           <Link
-            href={
-              user?.role === "ADMIN"
-                ? "/admin"
-                : user?.role === "VENDOR"
-                ? "/vendor"
-                : "/"
-            }
-            className="flex items-center gap-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-ds-aloe-10 shrink-0"
+            href="/"
+            onClick={handleHomeClick}
+            className="flex items-center gap-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent shrink-0"
           >
             <span
-              className="w-6 h-6 bg-ds-aloe-10 text-ds-primary flex items-center justify-center shrink-0 rounded-[2px]"
+              className="w-6 h-6 bg-accent text-white flex items-center justify-center shrink-0 rounded-[4px]"
               aria-hidden="true"
             >
               <Disc3 className="w-3.5 h-3.5" />
             </span>
-            <span className="font-display font-medium text-sm sm:text-base tracking-tight text-ds-on-dark whitespace-nowrap">
+            <span className="font-display font-semibold text-sm sm:text-base tracking-tight text-fg whitespace-nowrap">
               SpinEat
             </span>
-            <span className="text-xs text-ds-link-cool-1 hidden sm:inline">
+            <span className="text-xs text-fg-muted hidden md:inline">
               Sunway
             </span>
           </Link>
 
-          {/* Strict Role-Aware Navigation */}
+          {/* Always-clickable Home + Strict Role-Aware Navigation + Theme Toggle */}
           <nav
             aria-label="Primary navigation"
-            className="flex items-center gap-2.5 sm:gap-6 min-w-0"
+            className="flex items-center gap-2.5 sm:gap-5 min-w-0"
           >
-            {!authLoaded ? (
-              <span className="text-xs text-ds-shade-40">Loading</span>
-            ) : !user ? (
+            <Link
+              href="/"
+              onClick={handleHomeClick}
+              className={`inline-flex items-center gap-1 ${navLinkClass("/")}`}
+            >
+              <Home className="w-3.5 h-3.5 sm:hidden shrink-0" />
+              <span>Home</span>
+            </Link>
+
+            {!authLoaded ? null : !user ? (
               <>
                 <Link href="/login" className={navLinkClass("/login")}>
                   Sign in
                 </Link>
                 <Link
                   href="/register"
-                  className="px-3.5 py-1.5 bg-ds-aloe-10 text-ds-primary text-xs font-medium tracking-tight rounded-[2px] hover:bg-ds-pistachio-10 transition-colors whitespace-nowrap"
+                  className="px-2.5 sm:px-3.5 py-1.5 bg-accent text-white text-xs font-medium tracking-tight rounded-[4px] hover:bg-accent-hover transition-colors whitespace-nowrap"
                 >
-                  Create account
+                  <span className="sm:hidden">Join</span>
+                  <span className="hidden sm:inline">Create account</span>
                 </Link>
               </>
             ) : user.role === "STUDENT" ? (
               <>
-                <Link href="/" className={navLinkClass("/")}>
-                  Spin
-                </Link>
                 <span
-                  className="text-xs text-ds-shade-40 border-l border-ds-hairline-dark pl-2.5 sm:pl-4 flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-xs text-fg-muted border-l border-hairline pl-2.5 sm:pl-4 flex items-center gap-1 whitespace-nowrap"
                   aria-label={`Trust Score ${trustScore} out of 100`}
                 >
-                  <span>Trust</span>
+                  <span className="hidden xs:inline">Trust</span>
                   <span
-                    className={`font-display font-medium text-sm tabular-nums ${trustClass}`}
+                    className={`font-display font-semibold text-xs sm:text-sm tabular-nums ${trustClass}`}
                   >
                     {trustScore}
                   </span>
@@ -198,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-fg-muted hover:text-fg transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>
@@ -207,14 +230,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ) : user.role === "VENDOR" ? (
               <>
                 <Link href="/vendor" className={navLinkClass("/vendor")}>
-                  Vendor Portal
+                  Vendor
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark border-l border-ds-hairline-dark pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-fg-muted hover:text-fg border-l border-hairline pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>
@@ -228,21 +251,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link href="/vendor" className={navLinkClass("/vendor")}>
                   Vendor
                 </Link>
-                <Link href="/" className={navLinkClass("/")}>
-                  Student
-                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1.5 text-xs font-normal text-ds-link-cool-1 hover:text-ds-on-dark border-l border-ds-hairline-dark pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 text-xs font-normal text-fg-muted hover:text-fg border-l border-hairline pl-2.5 sm:pl-4 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Sign out</span>
                 </button>
               </>
             )}
+
+            {/* Light / Dark Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              title={
+                theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+              }
+              className="inline-flex items-center justify-center w-8 h-8 border border-hairline rounded-[4px] text-fg-muted hover:text-fg hover:border-fg-muted transition-colors cursor-pointer shrink-0"
+            >
+              {theme === "light" ? (
+                <Moon className="w-3.5 h-3.5" />
+              ) : (
+                <Sun className="w-3.5 h-3.5" />
+              )}
+            </button>
           </nav>
         </div>
       </header>
