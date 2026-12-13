@@ -1,19 +1,29 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Lock,
-  RotateCcw,
-  ShieldAlert,
-  Sparkles,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
-import { MEAL_SLOTS, useSpinEat } from "@/lib/store";
-import type { DiscountPercent, Vendor } from "@/lib/types";
+import { Lock, ShieldAlert, Volume2, VolumeX } from "lucide-react";
+import type {
+  DiscountPercent,
+  MealSlot,
+  SpinFilters,
+  SpinResponse,
+  SpinSessionDTO,
+  VendorDTO,
+} from "@/lib/types";
+import { MEAL_SLOT_OPTIONS } from "./ModeAndFiltersBar";
 
-interface SpinWheelProps {
-  onOpenTrust: () => void;
+export interface SpinWheelProps {
+  mealSlot: MealSlot;
+  session: SpinSessionDTO;
+  eligibleVendors: VendorDTO[];
+  nextDiscount: DiscountPercent | null;
+  trustScore: number;
+  filters: SpinFilters;
+  spinError: string | null;
+  onRequestSpin: () => Promise<SpinResponse | null>;
+  onSpinLanded: (result: SpinResponse) => void;
+  onResetFilters: () => void;
+  onWidenDistance: () => void;
 }
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
@@ -68,27 +78,26 @@ function playWheelTick(ctx: AudioContext, progress: number) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
-    // Subtle pitch drop as the wheel slows down
-    const freq = 860 - progress * 240;
+    const freq = 880 - progress * 260;
     osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.024);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.022);
 
     gain.gain.setValueAtTime(0.055, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.028);
+    osc.stop(now + 0.026);
   } catch {
-    // Ignore audio context errors on restricted devices
+    // Ignore restricted audio environments
   }
 }
 
 function playLandingChime(ctx: AudioContext) {
   try {
     const now = ctx.currentTime;
-    const notes = [523.25, 783.99]; // Warm C5 -> G5
+    const notes = [523.25, 783.99];
     notes.forEach((freq, idx) => {
       const start = now + idx * 0.075;
       const osc = ctx.createOscillator();
@@ -106,27 +115,27 @@ function playLandingChime(ctx: AudioContext) {
       osc.stop(start + 0.36);
     });
   } catch {
-    // Ignore audio context errors
+    // Ignore restricted audio environments
   }
 }
 
-export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
-  const {
-    activeMealSlot,
-    currentSession,
-    eligibleVendors,
-    nextDiscount,
-    trustTier,
-    student,
-    filters,
-    updateFilters,
-    recordSpinResult,
-    resetSlotSession,
-  } = useSpinEat();
-
+export function SpinWheel({
+  mealSlot,
+  session,
+  eligibleVendors,
+  nextDiscount,
+  trustScore,
+  filters,
+  spinError,
+  onRequestSpin,
+  onSpinLanded,
+  onResetFilters,
+  onWidenDistance,
+}: SpinWheelProps) {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [spinDurationMs, setSpinDurationMs] = useState(3300);
+  const [isRequesting, setIsRequesting] = useState(false);
+  const [spinDurationMs, setSpinDurationMs] = useState(3200);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const timerRef = useRef<number | null>(null);
@@ -147,20 +156,20 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
     };
   }, []);
 
-  const activeSlotMeta =
-    MEAL_SLOTS.find((s) => s.id === activeMealSlot) ?? MEAL_SLOTS[1];
+  const slotLabel =
+    MEAL_SLOT_OPTIONS.find((s) => s.id === mealSlot)?.label ?? "Lunch";
 
-  const discountLadder: DiscountPercent[] =
-    trustTier === "warning" ? [10, 5, 5] : [20, 10, 5];
-
-  const isCooldown = trustTier === "cooldown";
-  const isSlotLocked =
-    currentSession.lockedOut && !currentSession.activeBookingId;
-  const hasPendingResult = Boolean(currentSession.currentResultVendorId);
+  const isCooldown = trustScore < 80;
+  const isWarning = trustScore >= 80 && trustScore < 90;
+  const isSlotLocked = session.lockedOut && !session.activeBookingId;
+  const hasPendingResult = Boolean(session.currentResultVendorId);
   const isEmpty = !isCooldown && !isSlotLocked && eligibleVendors.length === 0;
 
-  // Build up to 10 crisp wheel wedges from eligible vendors
-  const wheelWedges: { key: string; vendor: Vendor; label: string }[] =
+  const discountLadder: DiscountPercent[] = isWarning
+    ? [10, 5, 5]
+    : [20, 10, 5];
+
+  const wheelWedges: { key: string; vendor: VendorDTO; label: string }[] =
     useMemo(() => {
       if (eligibleVendors.length === 0) return [];
       const capped = eligibleVendors.slice(0, 10);
@@ -189,30 +198,24 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
       }));
     }, [eligibleVendors]);
 
-  // Live estimated RM savings range for the active discount tier
   const savingsRangeLabel = useMemo(() => {
     if (!nextDiscount || eligibleVendors.length === 0) return null;
-    const multiplier = filters.mode === "squad" ? filters.partySize : 1;
+    const multiplier = filters.partySize > 1 ? filters.partySize : 1;
     const savings = eligibleVendors.map(
       (v) => v.signaturePriceRm * (nextDiscount / 100) * multiplier
     );
     const minSave = Math.max(1, Math.floor(Math.min(...savings)));
     const maxSave = Math.max(minSave, Math.ceil(Math.max(...savings)));
-    const attemptNum = Math.min(currentSession.attemptsUsed + 1, 3);
+    const attemptNum = Math.min(session.attemptsUsed + 1, 3);
     if (minSave === maxSave) {
       return `Save ~RM${minSave} on Spin ${attemptNum}`;
     }
     return `Save ~RM${minSave}–RM${maxSave} on Spin ${attemptNum}`;
-  }, [
-    nextDiscount,
-    eligibleVendors,
-    filters.mode,
-    filters.partySize,
-    currentSession.attemptsUsed,
-  ]);
+  }, [nextDiscount, eligibleVendors, filters.partySize, session.attemptsUsed]);
 
   const canSpin =
     !isSpinning &&
+    !isRequesting &&
     !isCooldown &&
     !isSlotLocked &&
     !hasPendingResult &&
@@ -235,399 +238,380 @@ export function SpinWheel({ onOpenTrust }: SpinWheelProps) {
     return audioCtxRef.current;
   };
 
-  const handleSpin = () => {
+  const handleSpinClick = async () => {
     if (!canSpin) return;
 
-    const targetIndex = Math.floor(Math.random() * wheelWedges.length);
-    const chosen = wheelWedges[targetIndex];
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let ctx: AudioContext | null = null;
+    if (soundEnabled && !prefersReduced) {
+      ctx = getOrCreateAudioContext();
+    }
+
+    setIsRequesting(true);
+    const result = await onRequestSpin();
+    setIsRequesting(false);
+
+    if (!result) return;
+
+    // Locate server-picked vendor on the wheel (fallback to random wedge if >10 eligible)
+    const foundIdx = wheelWedges.findIndex((w) => w.vendor.id === result.vendor.id);
+    const targetIndex =
+      foundIdx >= 0 ? foundIdx : Math.floor(Math.random() * wheelWedges.length);
+
     const sliceAngle = 360 / wheelWedges.length;
     const wedgeCenterClockDeg = (targetIndex + 0.5) * sliceAngle;
-
-    // Slight organic offset inside the winning wedge
-    const jitter = (Math.random() - 0.5) * sliceAngle * 0.36;
+    const jitter = (Math.random() - 0.5) * sliceAngle * 0.34;
     const desiredMod =
       (360 - ((wedgeCenterClockDeg + jitter) % 360) + 360) % 360;
     const currentMod = ((rotation % 360) + 360) % 360;
     const delta = (desiredMod - currentMod + 360) % 360;
     const fullTurns = 5 * 360;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const duration = prefersReduced ? 60 : 3300;
+    const duration = prefersReduced ? 60 : 3200;
     setSpinDurationMs(duration);
     setIsSpinning(true);
     setRotation((prev) => prev + fullTurns + delta);
 
-    // Clear any prior tick timers
     tickTimersRef.current.forEach((id) => window.clearTimeout(id));
     tickTimersRef.current = [];
 
-    // Schedule decelerating mechanical ticks & landing chime
-    if (soundEnabled && !prefersReduced) {
-      const ctx = getOrCreateAudioContext();
-      if (ctx) {
-        const totalTicks = 24;
-        for (let i = 0; i < totalTicks; i++) {
-          const progress = i / totalTicks;
-          // Cubic ease-out timing: fast early ticks, slower final ticks
-          const delayMs = Math.round(Math.pow(progress, 2.35) * (duration - 140));
-          const tid = window.setTimeout(() => {
-            playWheelTick(ctx, progress);
-          }, delayMs);
-          tickTimersRef.current.push(tid);
-        }
+    if (ctx && soundEnabled && !prefersReduced) {
+      const totalTicks = 24;
+      for (let i = 0; i < totalTicks; i++) {
+        const progress = i / totalTicks;
+        const delayMs = Math.round(Math.pow(progress, 2.35) * (duration - 140));
+        const tid = window.setTimeout(() => {
+          playWheelTick(ctx!, progress);
+        }, delayMs);
+        tickTimersRef.current.push(tid);
       }
     }
 
     timerRef.current = window.setTimeout(() => {
       setIsSpinning(false);
-      if (soundEnabled && !prefersReduced) {
-        const ctx = getOrCreateAudioContext();
-        if (ctx) playLandingChime(ctx);
+      if (ctx && soundEnabled && !prefersReduced) {
+        playLandingChime(ctx);
       }
-      recordSpinResult(chosen.vendor.id);
+      onSpinLanded(result);
     }, duration + 80);
   };
 
   const wedgeCount = Math.max(wheelWedges.length, 6);
   const sliceAngle = 360 / wedgeCount;
-  const cx = 150;
-  const cy = 150;
-  const radius = 140;
-
-  const attemptNumber = Math.min(currentSession.attemptsUsed + 1, 3);
+  const cx = 160;
+  const cy = 160;
+  const radius = 152;
+  const attemptNumber = Math.min(session.attemptsUsed + 1, 3);
 
   return (
     <section
-      aria-label="Decaying discount spin wheel"
-      className="relative rounded-3xl bg-surface border border-line px-4 pt-5 pb-6 flex flex-col items-center text-center"
+      aria-label="Midnight Bistro spin wheel stage"
+      className="w-full bg-void text-paper min-h-[calc(100vh-8.5rem)] flex flex-col justify-center py-8 sm:py-10"
     >
-      {/* Top Row: Decaying Discount Ladder + Sound Toggle */}
-      <div className="w-full max-w-[348px] flex items-center gap-2 mb-5">
-        <div className="flex-1 flex items-center justify-between gap-2">
+      <div className="max-w-[680px] w-full mx-auto px-5 flex flex-col items-center text-center">
+        {/* Top Row: Hairline Discount Ladder + Sound Toggle */}
+        <div className="w-full max-w-[420px] flex items-stretch border border-white/10 mb-7">
           {discountLadder.map((pct, idx) => {
-            const isUsed = idx < currentSession.attemptsUsed;
+            const isUsed = idx < session.attemptsUsed;
             const isCurrent =
-              !isCooldown &&
-              !isSlotLocked &&
-              idx === currentSession.attemptsUsed;
+              !isCooldown && !isSlotLocked && idx === session.attemptsUsed;
 
             return (
               <div
                 key={`${pct}-${idx}`}
-                className={`flex-1 rounded-2xl px-2 py-2 border transition-colors ${
+                className={`flex-1 py-2.5 px-2 border-r border-white/10 transition-colors ${
                   isCurrent
-                    ? "bg-spin-soft border-spin/35 text-spin"
+                    ? "bg-band-alt text-lime"
                     : isUsed
-                    ? "bg-canvas border-line/70 text-muted/60 line-through"
-                    : "bg-canvas border-line/70 text-muted"
+                    ? "bg-void text-muted/50 line-through"
+                    : "bg-void text-muted"
                 }`}
               >
                 <p className="text-[11px] font-medium leading-none">
                   Spin {idx + 1}
                 </p>
-                <p className="font-display font-extrabold text-lg tabular-nums leading-tight mt-0.5">
+                <p className="font-display font-extrabold text-xl tabular-nums leading-tight mt-1">
                   {pct}%
                 </p>
               </div>
             );
           })}
-        </div>
 
-        <button
-          type="button"
-          onClick={() => setSoundEnabled((v) => !v)}
-          aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? "Mute wheel sound" : "Enable wheel sound"}
-          title={soundEnabled ? "Sound on" : "Sound muted"}
-          className={`shrink-0 w-10 h-10 rounded-2xl border flex items-center justify-center transition-colors cursor-pointer ${
-            soundEnabled
-              ? "bg-canvas border-line text-ink hover:border-ink/40"
-              : "bg-track border-line text-muted hover:text-ink"
-          }`}
-        >
-          {soundEnabled ? (
-            <Volume2 className="w-4 h-4" />
-          ) : (
-            <VolumeX className="w-4 h-4" />
-          )}
-        </button>
-      </div>
-
-      {/* Warning Tier Note (80-89) */}
-      {trustTier === "warning" && !isSlotLocked && (
-        <div className="w-full max-w-[330px] mb-4 px-3 py-2 rounded-xl bg-warn-soft border border-warn/25 text-xs text-ink flex items-center justify-between gap-2 text-left">
-          <span>
-            Trust Score {student.trustScore} caps Spin 1 at{" "}
-            <strong>10% off</strong>.
-          </span>
           <button
             type="button"
-            onClick={onOpenTrust}
-            className="font-semibold text-warn hover:underline shrink-0 cursor-pointer"
+            onClick={() => setSoundEnabled((v) => !v)}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? "Mute wheel sound" : "Enable wheel sound"}
+            className="px-3.5 bg-void hover:bg-band-alt text-xs font-medium text-muted hover:text-paper flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
-            Details
+            {soundEnabled ? (
+              <>
+                <Volume2 className="w-4 h-4 text-lime" />
+                <span className="hidden xs:inline">Sound on</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-4 h-4" />
+                <span className="hidden xs:inline">Muted</span>
+              </>
+            )}
           </button>
         </div>
-      )}
 
-      {/* Wheel Stage */}
-      <div className="relative w-[286px] h-[286px] sm:w-[300px] sm:h-[300px] flex items-center justify-center my-1">
-        {/* Top Fixed Pointer */}
-        <div
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-xs"
-          aria-hidden="true"
-        >
-          <svg width="28" height="30" viewBox="0 0 28 30" fill="none">
-            <path
-              d="M14 28L3 7.5C2.1 5.8 3.3 3.5 5.3 3.5H22.7C24.7 3.5 25.9 5.8 25 7.5L14 28Z"
-              fill="#FF3B1F"
-              stroke="#FFFFFF"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
+        {/* Warning Tier Notice (80-89) */}
+        {isWarning && !isSlotLocked && (
+          <div className="w-full max-w-[420px] mb-5 px-4 py-2.5 border border-lime/40 bg-band text-xs text-paper text-left">
+            Trust Score {trustScore}/100 caps Spin 1 at{" "}
+            <strong className="text-lime">10% off</strong>. Show up on time to
+            recover +3 per check-in.
+          </div>
+        )}
 
-        {/* Outer Tactile Rim */}
-        <div
-          className={`w-full h-full rounded-full p-2 border-2 transition-colors ${
-            isCooldown || isSlotLocked || isEmpty
-              ? "border-line bg-track"
-              : "border-ink/12 bg-canvas"
-          }`}
-        >
-          {/* Rotating SVG Wheel */}
+        {/* Monumental SVG Wheel */}
+        <div className="relative w-[304px] h-[304px] sm:w-[348px] sm:h-[348px] flex items-center justify-center my-1">
+          {/* Fixed Electric Lime Pointer at 12 o'clock */}
           <div
-            className="w-full h-full rounded-full overflow-hidden"
-            style={{
-              transform: `rotate(${rotation}deg)`,
-              transition: isSpinning
-                ? `transform ${spinDurationMs}ms cubic-bezier(0.12, 0.85, 0.18, 1)`
-                : "none",
-            }}
+            className="absolute -top-3 left-1/2 -translate-x-1/2 z-20"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 300 300"
-              className={`w-full h-full ${
-                isCooldown || isSlotLocked || isEmpty ? "opacity-45" : ""
-              }`}
-              role="img"
-              aria-label={`Spin wheel with ${eligibleVendors.length} Sunway restaurants`}
-            >
-              {wheelWedges.length > 0
-                ? wheelWedges.map((wedge, i) => {
-                    const startAngle = i * sliceAngle - 90;
-                    const endAngle = (i + 1) * sliceAngle - 90;
-                    const midAngle = startAngle + sliceAngle / 2;
-                    const fill =
-                      i % 3 === 0
-                        ? "#FFFFFF"
-                        : i % 3 === 1
-                        ? "#F7F8FA"
-                        : "#FFF1EE";
-                    const textColor = i % 3 === 2 ? "#B91C1C" : "#141824";
-                    const labelPos = polarToCartesian(
-                      cx,
-                      cy,
-                      radius * 0.65,
-                      midAngle
-                    );
-
-                    return (
-                      <g key={wedge.key}>
-                        <path
-                          d={describeWedge(cx, cy, radius, startAngle, endAngle)}
-                          fill={fill}
-                          stroke="#E2E6EE"
-                          strokeWidth="1.25"
-                        />
-                        <text
-                          x={labelPos.x}
-                          y={labelPos.y}
-                          fill={textColor}
-                          fontSize={wheelWedges.length > 7 ? "9.5" : "10.5"}
-                          fontWeight="600"
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          transform={`rotate(${midAngle}, ${labelPos.x}, ${labelPos.y})`}
-                          className="select-none"
-                        >
-                          {wedge.label}
-                        </text>
-                      </g>
-                    );
-                  })
-                : Array.from({ length: 6 }).map((_, i) => {
-                    const startAngle = i * 60 - 90;
-                    const endAngle = (i + 1) * 60 - 90;
-                    return (
-                      <path
-                        key={i}
-                        d={describeWedge(cx, cy, radius, startAngle, endAngle)}
-                        fill={i % 2 === 0 ? "#FFFFFF" : "#EEF1F6"}
-                        stroke="#E2E6EE"
-                        strokeWidth="1.25"
-                      />
-                    );
-                  })}
+            <svg width="26" height="28" viewBox="0 0 26 28" fill="none">
+              <path
+                d="M13 26L2 4H24L13 26Z"
+                fill="#C8FF2E"
+                stroke="#0E0E0E"
+                strokeWidth="2"
+              />
             </svg>
+          </div>
+
+          {/* Outer Hairline Wheel Ring */}
+          <div
+            className={`w-full h-full rounded-full p-1.5 border ${
+              isCooldown || isSlotLocked || isEmpty
+                ? "border-white/10"
+                : "border-white/25"
+            }`}
+          >
+            <div
+              className="w-full h-full rounded-full overflow-hidden"
+              style={{
+                transform: `rotate(${rotation}deg)`,
+                transition: isSpinning
+                  ? `transform ${spinDurationMs}ms cubic-bezier(0.12, 0.85, 0.18, 1)`
+                  : "none",
+              }}
+            >
+              <svg
+                viewBox="0 0 320 320"
+                className={`w-full h-full ${
+                  isCooldown || isSlotLocked || isEmpty ? "opacity-35" : ""
+                }`}
+                role="img"
+                aria-label={`Spin wheel with ${eligibleVendors.length} Sunway restaurants`}
+              >
+                {wheelWedges.length > 0
+                  ? wheelWedges.map((wedge, i) => {
+                      const startAngle = i * sliceAngle - 90;
+                      const endAngle = (i + 1) * sliceAngle - 90;
+                      const midAngle = startAngle + sliceAngle / 2;
+                      const fill =
+                        i % 3 === 0
+                          ? "#161616"
+                          : i % 3 === 1
+                          ? "#1E1E1E"
+                          : "#111111";
+                      const textColor = i % 3 === 2 ? "#C8FF2E" : "#FFFFFF";
+                      const labelPos = polarToCartesian(
+                        cx,
+                        cy,
+                        radius * 0.66,
+                        midAngle
+                      );
+
+                      return (
+                        <g key={wedge.key}>
+                          <path
+                            d={describeWedge(
+                              cx,
+                              cy,
+                              radius,
+                              startAngle,
+                              endAngle
+                            )}
+                            fill={fill}
+                            stroke="rgba(255,255,255,0.12)"
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={labelPos.x}
+                            y={labelPos.y}
+                            fill={textColor}
+                            fontSize={wheelWedges.length > 7 ? "9.5" : "10.5"}
+                            fontWeight="600"
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            transform={`rotate(${midAngle}, ${labelPos.x}, ${labelPos.y})`}
+                            className="select-none"
+                          >
+                            {wedge.label}
+                          </text>
+                        </g>
+                      );
+                    })
+                  : Array.from({ length: 6 }).map((_, i) => {
+                      const startAngle = i * 60 - 90;
+                      const endAngle = (i + 1) * 60 - 90;
+                      return (
+                        <path
+                          key={i}
+                          d={describeWedge(cx, cy, radius, startAngle, endAngle)}
+                          fill={i % 2 === 0 ? "#161616" : "#1E1E1E"}
+                          stroke="rgba(255,255,255,0.10)"
+                          strokeWidth="1"
+                        />
+                      );
+                    })}
+              </svg>
+            </div>
+          </div>
+
+          {/* Center Architectural Hub */}
+          <div
+            className={`absolute z-10 w-[94px] h-[94px] rounded-full border-2 flex flex-col items-center justify-center ${
+              isCooldown || isSlotLocked || isEmpty
+                ? "bg-band border-white/15 text-muted"
+                : "bg-void border-lime text-lime"
+            }`}
+          >
+            {isCooldown || isSlotLocked ? (
+              <>
+                <Lock className="w-5 h-5 mb-0.5" />
+                <span className="text-[11px] font-semibold">Locked</span>
+              </>
+            ) : isEmpty ? (
+              <>
+                <span className="font-display font-extrabold text-2xl tabular-nums">
+                  0
+                </span>
+                <span className="text-[11px]">spots</span>
+              </>
+            ) : (
+              <>
+                <span className="font-display font-extrabold text-3xl leading-none tabular-nums">
+                  {nextDiscount ?? 5}%
+                </span>
+                <span className="text-[11px] font-medium text-paper/80 mt-0.5">
+                  off bill
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Center Hub */}
-        <div
-          className={`absolute z-10 w-[86px] h-[86px] rounded-full border-4 border-surface flex flex-col items-center justify-center shadow-sm ${
-            isCooldown || isSlotLocked || isEmpty
-              ? "bg-track text-muted"
-              : "bg-ink text-white"
-          }`}
-        >
-          {isCooldown || isSlotLocked ? (
-            <>
-              <Lock className="w-5 h-5 mb-0.5" />
-              <span className="text-[11px] font-semibold">Locked</span>
-            </>
+        {/* Action & State Footer */}
+        <div className="w-full max-w-[420px] mt-7 space-y-3">
+          {spinError && (
+            <div className="px-4 py-2.5 border border-danger text-danger text-xs text-left">
+              {spinError}
+            </div>
+          )}
+
+          {isCooldown ? (
+            <div className="border border-danger bg-band p-5 text-left space-y-2">
+              <div className="flex items-center gap-2 text-danger">
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <p className="font-display font-bold text-base">
+                  7-day cooldown active
+                </p>
+              </div>
+              <p className="text-xs text-muted leading-relaxed">
+                Your Trust Score is {trustScore}/100 (below 80). Spins are
+                paused to protect Bandar Sunway partner tables until cooldown
+                ends.
+              </p>
+            </div>
+          ) : isSlotLocked ? (
+            <div className="border border-white/15 bg-band p-5 text-left space-y-2">
+              <p className="font-display font-bold text-base text-paper">
+                {slotLabel} spins closed
+              </p>
+              <p className="text-xs text-muted leading-relaxed">
+                All spins for {slotLabel} are used or closed. Choose another
+                meal slot in the bar above to spin for your next meal.
+              </p>
+            </div>
           ) : isEmpty ? (
-            <>
-              <span className="font-display font-extrabold text-xl tabular-nums">
-                0
-              </span>
-              <span className="text-[11px] font-medium">spots</span>
-            </>
+            <div className="border border-white/15 bg-band p-5 text-left space-y-3">
+              <div>
+                <p className="font-display font-bold text-base text-paper">
+                  No Sunway spots match right now
+                </p>
+                <p className="text-xs text-muted mt-1 leading-relaxed">
+                  Your current dietary, distance, or budget filters left 0 open
+                  tables for {slotLabel}.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {filters.maxDistanceKm < 15 && (
+                  <button
+                    type="button"
+                    onClick={onWidenDistance}
+                    className="py-2.5 px-3 bg-lime hover:bg-lime-hover text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer"
+                  >
+                    Widen to 15 km
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="py-2.5 px-3 bg-void border border-white/20 hover:border-white/50 text-paper text-xs font-semibold rounded-[2px] transition-colors cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              </div>
+            </div>
           ) : (
             <>
-              <span className="font-display font-extrabold text-2xl leading-none tabular-nums">
-                {nextDiscount ?? 5}%
-              </span>
-              <span className="text-[11px] font-medium text-white/80 mt-0.5">
-                off bill
-              </span>
+              <div className="flex items-center justify-between gap-2 text-xs border-b border-white/10 pb-2.5">
+                <span className="text-muted">
+                  <strong className="text-paper tabular-nums">
+                    {eligibleVendors.length}
+                  </strong>{" "}
+                  {eligibleVendors.length === 1 ? "spot" : "spots"} ready for{" "}
+                  {filters.partySize === 1
+                    ? "Solo"
+                    : `Squad (${filters.partySize})`}
+                </span>
+                {savingsRangeLabel && (
+                  <span className="text-lime font-semibold tabular-nums">
+                    {savingsRangeLabel}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSpinClick}
+                disabled={!canSpin}
+                className="w-full py-4 px-6 bg-lime hover:bg-lime-hover disabled:opacity-50 text-void font-display font-extrabold text-lg tracking-tight rounded-[2px] transition-colors cursor-pointer"
+              >
+                {isRequesting
+                  ? "Locking spin..."
+                  : isSpinning
+                  ? "Spinning Bandar Sunway..."
+                  : `Spin for ${nextDiscount}% off`}
+              </button>
+
+              <p className="text-xs text-muted">
+                Attempt {attemptNumber} of 3 for {slotLabel}. Passing lowers
+                your next discount.
+              </p>
             </>
           )}
         </div>
-      </div>
-
-      {/* Contextual Status & Primary CTA */}
-      <div className="w-full max-w-[330px] mt-5 space-y-3">
-        {isCooldown ? (
-          <div className="rounded-2xl bg-spin-soft border border-spin/25 p-4 text-left space-y-2.5">
-            <div className="flex items-start gap-2.5">
-              <ShieldAlert className="w-5 h-5 text-spin shrink-0 mt-0.5" />
-              <div>
-                <p className="font-display font-bold text-sm text-ink">
-                  7-day cooldown active
-                </p>
-                <p className="text-xs text-muted mt-0.5 leading-relaxed">
-                  Trust Score is {student.trustScore}/100 (below 80). Spins are
-                  paused to protect Sunway partner tables.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenTrust}
-              className="w-full py-2.5 px-4 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              View recovery path
-            </button>
-          </div>
-        ) : isSlotLocked ? (
-          <div className="rounded-2xl bg-canvas border border-line p-4 space-y-3">
-            <div>
-              <p className="font-display font-bold text-base text-ink">
-                {activeSlotMeta.label} spins finished
-              </p>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                This meal slot is closed. Switch to another meal slot above or
-                reset this slot to test another round.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => resetSlotSession(activeMealSlot)}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:border-ink/40 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset {activeSlotMeta.shortLabel} spins</span>
-            </button>
-          </div>
-        ) : isEmpty ? (
-          <div className="rounded-2xl bg-canvas border border-line p-4 space-y-3">
-            <div>
-              <p className="font-display font-bold text-base text-ink">
-                No Sunway spots match right now
-              </p>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                Your current dietary, budget, or distance filters left 0 open
-                tables for {activeSlotMeta.label}.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {filters.maxDistanceKm < 15 && (
-                <button
-                  type="button"
-                  onClick={() => updateFilters({ maxDistanceKm: 15 })}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-                >
-                  Widen to 15 km
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  updateFilters({
-                    dietary: [],
-                    budget: "any",
-                    maxDistanceKm: 5,
-                  })
-                }
-                className="flex-1 py-2.5 px-3 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:border-ink/40 transition-colors cursor-pointer"
-              >
-                Clear filters
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="text-muted">
-                <strong className="text-ink tabular-nums">
-                  {eligibleVendors.length}
-                </strong>{" "}
-                {eligibleVendors.length === 1 ? "spot" : "spots"} open for{" "}
-                {filters.mode === "solo"
-                  ? "Solo dining"
-                  : `a squad of ${filters.partySize}`}
-              </span>
-              {savingsRangeLabel && (
-                <span className="px-2.5 py-0.5 rounded-full bg-trust-soft text-trust font-semibold tabular-nums">
-                  {savingsRangeLabel}
-                </span>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSpin}
-              disabled={!canSpin}
-              className="w-full py-3.5 px-5 rounded-2xl bg-spin hover:bg-spin-hover active:scale-[0.99] disabled:opacity-60 text-white font-display font-bold text-base tracking-tight transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>
-                {isSpinning
-                  ? "Picking your Sunway table..."
-                  : `Spin for ${nextDiscount}% off`}
-              </span>
-            </button>
-            <p className="text-[11px] text-muted">
-              Attempt {attemptNumber} of 3 for {activeSlotMeta.label}. Passing
-              lowers your next discount.
-            </p>
-          </>
-        )}
       </div>
     </section>
   );

@@ -1,23 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  QrCode,
-  Camera,
-  CameraOff,
-  CheckCircle2,
-  Users,
-  User,
-  AlertCircle,
-} from "lucide-react";
+import { Camera, CameraOff } from "lucide-react";
 import type { Booking } from "@/lib/types";
-import type { ActionResult } from "@/lib/store";
-import { MEAL_SLOTS } from "@/lib/store";
 
 interface CheckInPanelProps {
-  bookings: Booking[];
-  selectedVendorId: string;
-  onCheckIn: (codeOrId: string) => ActionResult;
+  vendorId: string;
+  onCheckIn: (
+    codeOrToken: string
+  ) => Promise<{ ok: boolean; booking?: Booking; error?: string }>;
 }
 
 interface Html5QrcodeInstance {
@@ -31,40 +22,19 @@ interface Html5QrcodeInstance {
   clear: () => void;
 }
 
-const QR_READER_ELEMENT_ID = "spineat-qr-reader";
+const QR_READER_ELEMENT_ID = "spineat-vendor-qr-reader";
 
-export function CheckInPanel({
-  bookings,
-  selectedVendorId,
-  onCheckIn,
-}: CheckInPanelProps) {
+export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
   const [codeInput, setCodeInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [feedback, setFeedback] = useState<{
-    type: "error" | "success";
-    message: string;
-    booking?: Booking;
+    type: "success" | "error";
+    text: string;
   } | null>(null);
 
   const scannerRef = useRef<Html5QrcodeInstance | null>(null);
-  const activeBookingsRef = useRef<Booking[]>([]);
-
-  const activeBookings = bookings.filter((b) => b.status === "active");
-  useEffect(() => {
-    activeBookingsRef.current = activeBookings;
-  }, [activeBookings]);
-
-  const scopedActive =
-    selectedVendorId === "all"
-      ? activeBookings
-      : activeBookings.filter((b) => b.vendorId === selectedVendorId);
-
-  const trimmed = codeInput.trim();
-  const matchedPreview =
-    trimmed.length === 4
-      ? activeBookings.find((b) => b.checkInCode === trimmed) ?? null
-      : null;
 
   const stopCamera = async () => {
     const instance = scannerRef.current;
@@ -102,82 +72,44 @@ export function CheckInPanel({
           });
       }
     };
-  }, []);
+  }, [vendorId]);
 
-  const resolveBookingInput = (raw: string, list: Booking[]): Booking | null => {
+  const submitCode = async (raw: string) => {
     const clean = raw.trim();
-    let lookupId = clean;
-    let lookupCode = clean;
-
-    if (clean.startsWith("{")) {
-      try {
-        const parsed = JSON.parse(clean) as {
-          bookingId?: string;
-          code?: string;
-        };
-        if (parsed.bookingId) lookupId = parsed.bookingId;
-        if (parsed.code) lookupCode = parsed.code;
-      } catch {
-        // Treat as raw string
-      }
-    }
-
-    return (
-      list.find(
-        (b) =>
-          b.checkInCode === lookupCode ||
-          b.id.toLowerCase() === lookupId.toLowerCase()
-      ) ?? null
-    );
-  };
-
-  const handleConfirm = (targetInput: string) => {
-    const clean = targetInput.trim();
     if (!clean) {
       setFeedback({
         type: "error",
-        message: "Enter a 4-digit check-in code or tap Simulate QR scan.",
+        text: "Enter a 4-digit check-in code or scan the student's QR pass.",
       });
       return;
     }
 
-    const matched = resolveBookingInput(clean, activeBookingsRef.current);
+    setSubmitting(true);
+    setFeedback(null);
+    const res = await onCheckIn(clean);
+    setSubmitting(false);
 
-    if (!matched) {
+    if (res.ok && res.booking) {
+      setCodeInput("");
+      setFeedback({
+        type: "success",
+        text: `Verified ${res.booking.studentName} (${
+          res.booking.partySize === 1
+            ? "Solo"
+            : `Squad of ${res.booking.partySize}`
+        }). Honor ${res.booking.discountPercent}% off. Student trust +3 applied.`,
+      });
+    } else {
       setFeedback({
         type: "error",
-        message:
-          "No active booking matches that code. Check the student's ticket.",
+        text: res.error ?? "No active booking matches that code.",
       });
-      return;
     }
-
-    onCheckIn(matched.checkInCode);
-    setFeedback({
-      type: "success",
-      message: `Checked in ${matched.studentName}. Student trust +3 applied.`,
-      booking: { ...matched, status: "checked-in" },
-    });
-    setCodeInput("");
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleConfirm(codeInput);
-  };
-
-  const handleSimulateQr = () => {
-    const candidate = scopedActive[0] ?? activeBookings[0];
-    if (!candidate) {
-      setFeedback({
-        type: "error",
-        message:
-          "No active bookings in queue. Spin and lock a table on Student view first.",
-      });
-      return;
-    }
-    setFeedback(null);
-    setCodeInput(candidate.checkInCode);
+    void submitCode(codeInput);
   };
 
   const handleToggleCamera = async () => {
@@ -195,8 +127,7 @@ export function CheckInPanel({
     ) {
       setFeedback({
         type: "error",
-        message:
-          "Camera unavailable — enter the 4-digit code or use demo scan below.",
+        text: "Camera unavailable — enter the 4-digit code to verify arrival.",
       });
       return;
     }
@@ -204,7 +135,6 @@ export function CheckInPanel({
     setCameraStarting(true);
     setCameraActive(true);
 
-    // Wait a frame so the QR reader mount node is present in the DOM
     await new Promise<void>((resolve) => {
       window.requestAnimationFrame(() => resolve());
     });
@@ -220,215 +150,117 @@ export function CheckInPanel({
 
       await scanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 210, height: 210 } },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
           void stopCamera();
-          handleConfirm(decodedText);
+          void submitCode(decodedText);
         },
         () => {
           // Ignore per-frame decode misses
         }
       );
-
       setCameraStarting(false);
     } catch {
       await stopCamera();
       setFeedback({
         type: "error",
-        message:
-          "Camera unavailable — enter the 4-digit code or use demo scan below.",
+        text: "Camera unavailable — enter the 4-digit code to verify arrival.",
       });
     }
   };
 
-  const getSlotLabel = (slotId: Booking["mealSlot"]) =>
-    MEAL_SLOTS.find((s) => s.id === slotId)?.label ?? slotId;
-
   return (
     <section
-      aria-label="Quick check-in verifier"
-      className="bg-surface border border-line rounded-2xl p-4 sm:p-5"
+      aria-label="Arrival check-in bar"
+      className="w-full bg-lime text-void border-b border-black/12"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display font-bold text-lg text-ink">
-            Quick check-in
-          </h2>
-          <p className="text-xs sm:text-sm text-muted mt-0.5">
-            Scan a student&apos;s QR ticket or enter their 4-digit code.
-          </p>
-        </div>
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 className="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-void">
+              Check-in counter
+            </h2>
+            <p className="mt-0.5 text-sm text-void/75">
+              Verify arrival to confirm the exact student discount and award +3
+              trust.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleToggleCamera()}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              cameraActive
-                ? "bg-ink text-white"
-                : "bg-canvas border border-line hover:bg-track text-ink"
-            }`}
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5"
           >
-            {cameraActive ? (
-              <>
-                <CameraOff className="w-3.5 h-3.5" />
-                <span>Close camera</span>
-              </>
-            ) : (
-              <>
-                <Camera className="w-3.5 h-3.5 text-ink" />
-                <span>Scan with camera</span>
-              </>
-            )}
-          </button>
+            <label htmlFor="vendor-checkin-code" className="sr-only">
+              4-digit check-in code
+            </label>
+            <input
+              id="vendor-checkin-code"
+              type="text"
+              inputMode="numeric"
+              maxLength={4}
+              placeholder="4-digit code"
+              value={codeInput}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                setCodeInput(digits);
+                if (feedback) setFeedback(null);
+              }}
+              className="input-light w-40 sm:w-44 h-11 font-display font-bold text-lg tracking-[0.2em] tabular-nums border-void placeholder:font-sans placeholder:font-normal placeholder:text-sm placeholder:tracking-normal"
+            />
 
-          <button
-            type="button"
-            onClick={handleSimulateQr}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-track hover:bg-line/70 text-ink text-xs font-semibold transition-colors cursor-pointer"
-          >
-            <QrCode className="w-3.5 h-3.5 text-spin" />
-            <span>Simulate QR scan</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Live Camera QR Reader Viewport */}
-      {cameraActive && (
-        <div className="mt-4 rounded-xl border border-line bg-canvas p-3">
-          <div
-            id={QR_READER_ELEMENT_ID}
-            className="w-full max-w-[320px] mx-auto overflow-hidden rounded-lg"
-          />
-          <p className="mt-2 text-center text-xs text-muted">
-            {cameraStarting
-              ? "Starting camera..."
-              : "Point at the student's SpinEat QR pass to verify automatically."}
-          </p>
-        </div>
-      )}
-
-      {/* Code Entry Form */}
-      <form onSubmit={handleSubmit} className="mt-4 flex gap-2.5">
-        <div className="flex-1">
-          <label htmlFor="checkin-code" className="sr-only">
-            4-digit check-in code
-          </label>
-          <input
-            id="checkin-code"
-            type="text"
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="4-digit code"
-            value={codeInput}
-            onChange={(e) => {
-              const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
-              setCodeInput(digits);
-              if (feedback) setFeedback(null);
-            }}
-            className="w-full h-12 rounded-xl bg-canvas border border-line px-4 font-display font-bold text-xl tracking-[0.22em] tabular-nums text-ink placeholder:font-sans placeholder:font-normal placeholder:text-sm placeholder:tracking-normal placeholder:text-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-spin"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="h-12 px-5 rounded-xl bg-ink hover:bg-ink/90 text-white text-sm font-semibold transition-colors shrink-0 cursor-pointer"
-        >
-          Verify arrival
-        </button>
-      </form>
-
-      {/* Live Matched Preview before confirmation */}
-      {matchedPreview && (
-        <div className="mt-4 rounded-xl border border-spin/30 bg-spin-soft/60 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-spin text-white font-display font-extrabold text-sm tabular-nums">
-                Honor {matchedPreview.discountPercent}% off
-              </span>
-              <p className="mt-2 font-semibold text-base text-ink">
-                {matchedPreview.studentName}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                <span className="inline-flex items-center gap-1 text-ink font-medium">
-                  {matchedPreview.mode === "squad" ? (
-                    <Users className="w-3.5 h-3.5 text-muted" />
-                  ) : (
-                    <User className="w-3.5 h-3.5 text-muted" />
-                  )}
-                  {matchedPreview.mode === "squad"
-                    ? `Squad of ${matchedPreview.partySize}`
-                    : "Solo diner"}
-                </span>
-                <span>{matchedPreview.vendorName}</span>
-                <span>{getSlotLabel(matchedPreview.mealSlot)}</span>
-              </div>
-              <p className="mt-1.5 text-xs text-muted">
-                {matchedPreview.signatureDish} est. RM{" "}
-                {(
-                  matchedPreview.signaturePriceRm *
-                  (1 - matchedPreview.discountPercent / 100)
-                ).toFixed(2)}{" "}
-                <span className="line-through opacity-75">
-                  RM {matchedPreview.signaturePriceRm.toFixed(2)}
-                </span>
-              </p>
-            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-11 px-5 rounded-[2px] bg-void hover:bg-band text-paper text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              {submitting ? "Verifying..." : "Verify arrival"}
+            </button>
 
             <button
               type="button"
-              onClick={() => handleConfirm(matchedPreview.checkInCode)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-trust hover:bg-trust/90 text-white text-sm font-semibold transition-colors cursor-pointer"
+              onClick={() => void handleToggleCamera()}
+              className="h-11 px-4 rounded-[2px] border border-void bg-transparent hover:bg-void/10 text-void text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shrink-0"
             >
-              Confirm check-in (+3 trust)
+              {cameraActive ? (
+                <>
+                  <CameraOff className="w-4 h-4" />
+                  <span>Close camera</span>
+                </>
+              ) : (
+                <>
+                  <Camera className="w-4 h-4" />
+                  <span>Scan camera QR</span>
+                </>
+              )}
             </button>
-          </div>
+          </form>
         </div>
-      )}
 
-      {/* Result Feedback Banner */}
-      {feedback && (
-        <div
-          role="status"
-          className={`mt-4 rounded-xl border p-3.5 flex items-start gap-2.5 ${
-            feedback.type === "success"
-              ? "bg-trust-soft border-trust/25 text-ink"
-              : "bg-spin-soft border-spin/25 text-ink"
-          }`}
-        >
-          {feedback.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 text-trust shrink-0 mt-0.5" />
-          ) : (
-            <AlertCircle className="w-5 h-5 text-spin shrink-0 mt-0.5" />
-          )}
-
-          <div className="min-w-0 flex-1">
-            {feedback.type === "success" && feedback.booking ? (
-              <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display font-bold text-sm text-trust">
-                    Honor {feedback.booking.discountPercent}% off
-                  </span>
-                  <span className="text-xs font-semibold text-ink">
-                    {feedback.booking.studentName}
-                  </span>
-                  <span className="text-xs text-muted">
-                    {feedback.booking.mode === "squad"
-                      ? `Squad of ${feedback.booking.partySize}`
-                      : "Solo"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted mt-1">
-                  {feedback.booking.vendorName} check-in logged. Student earned
-                  +3 trust recovery.
-                </p>
-              </>
-            ) : (
-              <p className="text-xs sm:text-sm text-ink">{feedback.message}</p>
-            )}
+        {cameraActive && (
+          <div className="mt-5 pt-5 border-t border-void/20">
+            <div
+              id={QR_READER_ELEMENT_ID}
+              className="w-full max-w-[320px] bg-void text-paper"
+            />
+            <p className="mt-2 text-xs font-medium text-void/80">
+              {cameraStarting
+                ? "Starting camera..."
+                : "Point the camera at the student's SpinEat QR pass."}
+            </p>
           </div>
-        </div>
-      )}
+        )}
+
+        {feedback && (
+          <p
+            role="status"
+            className={`mt-4 pt-3.5 border-t border-void/20 text-sm font-semibold ${
+              feedback.type === "error" ? "text-void underline" : "text-void"
+            }`}
+          >
+            {feedback.text}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

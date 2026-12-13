@@ -1,7 +1,77 @@
-import type { MealSlot, Vendor, VendorQuota } from "./types";
+import type {
+  BudgetTier,
+  DistanceRing,
+  MealSlot,
+  MealSlotMeta,
+  VendorDTO,
+  VendorQuota,
+} from "./types";
 
-function makeQuotas(
-  overrides: Partial<Record<MealSlot, Partial<VendorQuota>>>
+export const MEAL_SLOTS: MealSlotMeta[] = [
+  {
+    id: "breakfast",
+    label: "Breakfast",
+    shortLabel: "Breakfast",
+    timeRange: "07:00–10:30",
+    startHour: 7,
+    endHour: 10.5,
+  },
+  {
+    id: "lunch",
+    label: "Lunch",
+    shortLabel: "Lunch",
+    timeRange: "11:00–14:30",
+    startHour: 11,
+    endHour: 14.5,
+  },
+  {
+    id: "tea",
+    label: "Tea Break",
+    shortLabel: "Tea",
+    timeRange: "14:30–17:30",
+    startHour: 14.5,
+    endHour: 17.5,
+  },
+  {
+    id: "dinner",
+    label: "Dinner",
+    shortLabel: "Dinner",
+    timeRange: "17:30–21:30",
+    startHour: 17.5,
+    endHour: 21.5,
+  },
+  {
+    id: "supper",
+    label: "Supper",
+    shortLabel: "Supper",
+    timeRange: "21:30–02:00",
+    startHour: 21.5,
+    endHour: 26,
+  },
+];
+
+export const MEAL_SLOT_IDS: MealSlot[] = [
+  "breakfast",
+  "lunch",
+  "tea",
+  "dinner",
+  "supper",
+];
+
+export function deriveBudgetTier(avgPriceRm: number): BudgetTier {
+  if (avgPriceRm <= 15) return "under-15";
+  if (avgPriceRm <= 30) return "15-30";
+  return "any";
+}
+
+export function deriveDistanceRing(distanceKm: number): DistanceRing {
+  if (distanceKm <= 1.5) return 1.5;
+  if (distanceKm <= 5) return 5;
+  return 15;
+}
+
+export function makeQuotas(
+  overrides: Partial<Record<MealSlot, Partial<VendorQuota>>> = {}
 ): Record<MealSlot, VendorQuota> {
   const base: Record<MealSlot, VendorQuota> = {
     breakfast: { enabled: false, totalTables: 4, remainingTables: 4, maxDiscount: 20 },
@@ -20,13 +90,16 @@ function makeQuotas(
   return base;
 }
 
-export const INITIAL_VENDORS: Vendor[] = [
+export const INITIAL_VENDORS: VendorDTO[] = [
   {
     id: "kopi-geo",
     name: "Kopi & Kaya Geo",
     area: "Sunway Geo",
     address: "Block B-01-08, Sunway Geo Avenue, Jalan Lagoon Selatan",
+    cuisine: "Kopitiam & Local Breakfast",
+    budgetTier: "under-15",
     distanceKm: 0.4,
+    distanceRing: 1.5,
     walkMinutes: 5,
     dietaryTags: ["halal", "pork-free", "vegetarian"],
     avgPriceRm: 12,
@@ -39,6 +112,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Fast counter seating right opposite Sunway Medical BRT.",
     coords: { lat: 3.0652, lng: 101.6085 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0652,101.6085",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 8, remainingTables: 8 },
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
@@ -51,7 +126,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Nasi Lemak Lagoon 11",
     area: "PJS 11",
     address: "24, Jalan PJS 11/7, Bandar Sunway",
+    cuisine: "Malaysian",
+    budgetTier: "under-15",
     distanceKm: 0.7,
+    distanceRing: 1.5,
     walkMinutes: 9,
     dietaryTags: ["halal", "pork-free"],
     avgPriceRm: 13,
@@ -64,6 +142,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Crispy spiced fried chicken with smoky house sambal.",
     coords: { lat: 3.0681, lng: 101.6019 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0681,101.6019",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 6, remainingTables: 6 },
       lunch: { enabled: true, totalTables: 5, remainingTables: 5 },
@@ -77,7 +157,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Ah Heng Chili Pan Mee",
     area: "PJS 11",
     address: "18, Jalan PJS 11/9, Bandar Sunway",
+    cuisine: "Chinese Noodles",
+    budgetTier: "under-15",
     distanceKm: 0.8,
+    distanceRing: 1.5,
     walkMinutes: 10,
     dietaryTags: [],
     avgPriceRm: 14,
@@ -90,6 +173,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Springy handmade noodles and punchy dried-chili flakes.",
     coords: { lat: 3.0674, lng: 101.6025 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0674,101.6025",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 5, remainingTables: 5 },
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
@@ -102,7 +187,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "The Bowl Club",
     area: "Sunway Geo",
     address: "Block A-02-05, Sunway Geo Avenue",
+    cuisine: "Healthy Grain Bowls",
+    budgetTier: "15-30",
     distanceKm: 0.5,
+    distanceRing: 1.5,
     walkMinutes: 6,
     dietaryTags: ["pork-free", "vegetarian"],
     avgPriceRm: 21,
@@ -115,6 +203,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Bright sunlit window stools, ideal for solo study lunches.",
     coords: { lat: 3.0656, lng: 101.6091 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0656,101.6091",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 5, remainingTables: 5 },
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
@@ -127,7 +217,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Seoul Cup Kitchen",
     area: "Bandar Sunway",
     address: "12, Jalan PJS 11/28B, Sunway Metro",
+    cuisine: "Korean Street Food",
+    budgetTier: "15-30",
     distanceKm: 1.0,
+    distanceRing: 1.5,
     walkMinutes: 12,
     dietaryTags: ["halal", "pork-free"],
     avgPriceRm: 19,
@@ -140,6 +233,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Quick Korean comfort bowls two minutes from Sunway Pyramid.",
     coords: { lat: 3.0706, lng: 101.6054 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0706,101.6054",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 5, remainingTables: 5 },
       tea: { enabled: true, totalTables: 8, remainingTables: 8 },
@@ -152,7 +247,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Restoran Al-Mizan 24H",
     area: "Bandar Sunway",
     address: "2, Jalan PJS 9/2, Bandar Sunway",
+    cuisine: "Mamak & Indian Muslim",
+    budgetTier: "under-15",
     distanceKm: 1.1,
+    distanceRing: 1.5,
     walkMinutes: 13,
     dietaryTags: ["halal", "pork-free", "vegetarian"],
     avgPriceRm: 11,
@@ -165,6 +263,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Classic Sunway mamak anchor for post-assignment supper runs.",
     coords: { lat: 3.0695, lng: 101.6098 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0695,101.6098",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 10, remainingTables: 10 },
       lunch: { enabled: true, totalTables: 6, remainingTables: 6 },
@@ -178,7 +278,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Katsu & Co. Express",
     area: "Sunway Pyramid",
     address: "LG2.45, Sunway Pyramid, Jalan PJS 11/15",
+    cuisine: "Japanese Donburi",
+    budgetTier: "15-30",
     distanceKm: 1.3,
+    distanceRing: 1.5,
     walkMinutes: 15,
     dietaryTags: ["pork-free"],
     avgPriceRm: 24,
@@ -191,6 +294,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Counter-bar Japanese curry bowls right inside Pyramid LG2.",
     coords: { lat: 3.0732, lng: 101.6075 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0732,101.6075",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 3, remainingTables: 3 },
       tea: { enabled: true, totalTables: 10, remainingTables: 10 },
@@ -202,7 +307,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Leaf & Spice Banana Leaf",
     area: "Sunway Geo",
     address: "Block C-01-12, Sunway Geo Avenue",
+    cuisine: "South Indian",
+    budgetTier: "under-15",
     distanceKm: 0.6,
+    distanceRing: 1.5,
     walkMinutes: 7,
     dietaryTags: ["pork-free", "vegetarian"],
     avgPriceRm: 15,
@@ -215,6 +323,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Generous refillable greens, rasam, and crispy papadam.",
     coords: { lat: 3.0648, lng: 101.6079 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0648,101.6079",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 6, remainingTables: 6 },
       lunch: { enabled: true, totalTables: 5, remainingTables: 5 },
@@ -227,7 +337,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Wok Hey SS15 Fried Rice",
     area: "SS15",
     address: "42, Jalan SS 15/4B, Subang Jaya",
+    cuisine: "Chinese Wok",
+    budgetTier: "under-15",
     distanceKm: 3.1,
+    distanceRing: 5,
     walkMinutes: 36,
     dietaryTags: [],
     avgPriceRm: 14,
@@ -240,6 +353,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Smoky high-flame fried rice, legendary SS15 student staple.",
     coords: { lat: 3.0766, lng: 101.5889 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0766,101.5889",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
       tea: { enabled: true, totalTables: 7, remainingTables: 7 },
@@ -251,7 +366,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Taco & Bowl SS15",
     area: "SS15",
     address: "19, Jalan SS 15/8A, Subang Jaya",
+    cuisine: "Tex-Mex",
+    budgetTier: "15-30",
     distanceKm: 3.3,
+    distanceRing: 5,
     walkMinutes: 38,
     dietaryTags: ["halal", "pork-free", "vegetarian"],
     avgPriceRm: 22,
@@ -264,6 +382,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Fresh lime-cilantro bowls opposite INTI Subang.",
     coords: { lat: 3.0751, lng: 101.5867 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0751,101.5867",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 5, remainingTables: 5 },
       tea: { enabled: true, totalTables: 9, remainingTables: 9 },
@@ -276,7 +396,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Menya Shio SS15",
     area: "SS15",
     address: "61, Jalan SS 15/4D, Subang Jaya",
+    cuisine: "Japanese Ramen",
+    budgetTier: "15-30",
     distanceKm: 3.4,
+    distanceRing: 5,
     walkMinutes: 40,
     dietaryTags: ["pork-free"],
     avgPriceRm: 26,
@@ -289,6 +412,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Solo booth counters with creamy slow-simmered chicken broth.",
     coords: { lat: 3.0778, lng: 101.5882 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0778,101.5882",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
       tea: { enabled: true, totalTables: 8, remainingTables: 8 },
@@ -301,7 +426,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Siam Street Kaprao",
     area: "Subang Jaya",
     address: "8, Jalan SS 15/4, Subang Jaya",
+    cuisine: "Thai Street Food",
+    budgetTier: "under-15",
     distanceKm: 3.6,
+    distanceRing: 5,
     walkMinutes: 42,
     dietaryTags: ["halal", "pork-free"],
     avgPriceRm: 15,
@@ -314,6 +442,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Fiery holy basil stir-fry served in under 6 minutes.",
     coords: { lat: 3.0785, lng: 101.5895 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0785,101.5895",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: true, totalTables: 6, remainingTables: 6 },
       tea: { enabled: true, totalTables: 8, remainingTables: 8 },
@@ -326,7 +456,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Hojicha House SS15",
     area: "SS15",
     address: "33, Jalan SS 15/4G, Subang Jaya",
+    cuisine: "Japanese Cafe",
+    budgetTier: "15-30",
     distanceKm: 3.2,
+    distanceRing: 5,
     walkMinutes: 37,
     dietaryTags: ["pork-free", "vegetarian"],
     avgPriceRm: 19,
@@ -339,6 +472,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Quiet Japanese tea cafe built for afternoon tea breaks.",
     coords: { lat: 3.0761, lng: 101.5874 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0761,101.5874",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 5, remainingTables: 5 },
       lunch: { enabled: true, totalTables: 4, remainingTables: 4 },
@@ -351,7 +486,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Taipan Late Night Lok Lok",
     area: "USJ",
     address: "14, Jalan USJ 10/1B, Taipan Business Centre",
+    cuisine: "Malaysian Supper & Skewers",
+    budgetTier: "15-30",
     distanceKm: 6.4,
+    distanceRing: 15,
     walkMinutes: 70,
     dietaryTags: [],
     avgPriceRm: 20,
@@ -364,6 +502,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Open-air supper hotspot for post-exam squad runs.",
     coords: { lat: 3.0489, lng: 101.5852 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0489,101.5852",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       lunch: { enabled: false, totalTables: 0, remainingTables: 0 },
       tea: { enabled: false, totalTables: 0, remainingTables: 0 },
@@ -376,7 +516,10 @@ export const INITIAL_VENDORS: Vendor[] = [
     name: "Restoran Pelita USJ 9",
     area: "USJ",
     address: "29, Jalan USJ 9/5P, Subang Business Centre",
+    cuisine: "Nasi Kandar",
+    budgetTier: "under-15",
     distanceKm: 6.8,
+    distanceRing: 15,
     walkMinutes: 75,
     dietaryTags: ["halal", "pork-free"],
     avgPriceRm: 14,
@@ -389,6 +532,8 @@ export const INITIAL_VENDORS: Vendor[] = [
     vibeNote: "Worth the short drive for rich mixed-curry nasi kandar.",
     coords: { lat: 3.0462, lng: 101.5878 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0462,101.5878",
+    active: true,
+    approved: true,
     quotas: makeQuotas({
       breakfast: { enabled: true, totalTables: 8, remainingTables: 8 },
       lunch: { enabled: true, totalTables: 6, remainingTables: 6 },

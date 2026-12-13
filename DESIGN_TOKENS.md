@@ -1,63 +1,39 @@
-# SpinEat Sunway — Design Tokens & UI System
+# SpinEat Sunway — Theme A: Midnight Bistro Design System
 
-A minimalist, catchy, mobile-first visual system designed for Bandar Sunway university students deciding where to eat between classes. High daylight contrast, tactile ticket surfaces, and one unmistakable signature accent reserved for the spin wheel moment.
+A high-contrast, full-bleed architectural design system built for real production speed. Zero AI slop, zero nested rounded card soup, zero drop shadows.
 
-## 1. Core Color Palette
+## 1. Core Color Palette (Full-Bleed Bands)
 
-| Token | CSS Variable | Hex | Role |
-| :--- | :--- | :--- | :--- |
-| Canvas | `--bg-canvas` | `#F7F8FA` | App background — crisp daylight paper |
-| Surface | `--bg-surface` | `#FFFFFF` | Tickets, panels, modals, active pills |
-| Ink Primary | `--ink-primary` | `#141824` | Headlines, prices, primary labels |
-| Ink Muted | `--ink-muted` | `#5A6478` | Secondary metadata, helper copy |
-| Accent Spin | `--accent-spin` | `#FF3B1F` | **Signature focal accent** — Spin CTA, active wheel pointer, locked discount badge |
-| Accent Trust | `--accent-trust` | `#0B875B` | Healthy Trust Score (90–100), verified check-in, Halal/Veg trust indicators |
+| Token | CSS Variable | Tailwind Utility | Hex | Role |
+| :--- | :--- | :--- | :--- | :--- |
+| Deep Espresso | `--bg-void` | `bg-void` / `text-void` | `#0E0E0E` | Primary hero canvas, top bar, dark KPI bands |
+| Charcoal Band | `--bg-band` | `bg-band` | `#161616` | Alternating dark section band |
+| Elevated Charcoal | `--bg-band-alt` | `bg-band-alt` | `#1E1E1E` | Secondary dark band / table header / hover row |
+| Pure Paper | `--bg-paper` | `bg-paper` / `text-paper` | `#FFFFFF` | High-contrast white bands, QR tickets, forms |
+| Electric Lime | `--accent-lime` | `bg-lime` / `text-lime` | `#C8FF2E` | **Single signature accent** — Spin CTA, active 20% discount, live pointer |
+| Muted Grey | `--ink-muted` | `text-muted` | `#8E9299` | Secondary labels, helper metadata |
+| Signal Red | `--accent-danger` | `bg-danger` / `text-danger` | `#FF3B30` | No-show, cooldown <80, destructive states |
 
-Supporting utility tokens in `globals.css`:
-- `--accent-spin-soft: #FFF1EE` (subtle chili tint for active discount pill/banner)
-- `--accent-trust-soft: #ECFDF5` (subtle pandan tint for verified states)
-- `--accent-warn: #D97706` / `--accent-warn-soft: #FEF3C7` (Trust 80–89 warning & 60s countdown urgency)
-- `--border-subtle: #E2E6EE` (1px hairline structural dividers)
-- `--surface-muted: #EEF1F6` (inactive pill tracks, segmented control backgrounds)
+Hairline dividers:
+- Dark bands: `border-white/10` (`1px solid rgba(255, 255, 255, 0.10)`)
+- White bands: `border-black/12` (`1px solid rgba(14, 14, 14, 0.12)`)
 
 ## 2. Typography
 
-Loaded via `next/font/google` in `src/app/layout.tsx` and mapped into Tailwind v4 `@theme inline`:
+Loaded via `next/font/google` in `src/app/layout.tsx`:
+- **Display (`font-display` / `Syne`)**: Weights `600`, `700`, `800`. Monumental headlines, big discount readouts (`20%`, `10%`, `5%`), wheel segment text, 4-digit check-in codes (`tabular-nums`).
+- **UI & Body (`font-sans` / `Plus Jakarta Sans`)**: Weights `400`, `500`, `600`, `700`. Tables, `<select>` dropdowns, inputs, descriptions, buttons.
 
-- **Display (`font-display` / `Bricolage Grotesque`)**: Weights `600`, `700`, `800`.
-  - Used for page titles, the big decaying discount readout (`20%`, `10%`, `5%`), wheel segment labels, countdown timers, and 4-digit check-in codes (with `tabular-nums`).
-- **Body & UI (`font-sans` / `Plus Jakarta Sans`)**: Weights `400`, `500`, `600`, `700`.
-  - Used for venue names, filters, descriptions, buttons, and vendor tables.
+## 3. Architectural Rules (Non-Negotiable)
 
-## 3. Layout & Alignment
+1. **NO `div`-in-`div` nested rounded cards**: Use full-bleed edge-to-edge horizontal bands (`w-full bg-void`, `w-full bg-paper`, `w-full bg-band`) with inner content alignment (`max-w-[1200px] mx-auto px-5 sm:px-8` for dashboards/admin, `max-w-[680px] mx-auto px-5` for focused student flows) and `1px` hairline borders.
+2. **NO drop shadows**: Never use `shadow-sm`, `shadow-md`, `shadow-lg`, or `shadow-xl`. Hierarchy comes strictly from band contrast, scale, and hairlines.
+3. **Sharp `0px`–`2px` edges**: Use `rounded-none` or `rounded-[2px]` on buttons, inputs, tables, and dropdowns. Never `rounded-2xl` / `rounded-3xl` SaaS boxes. (Only the Spin Wheel itself is circular.)
+4. **NO pill button strips or bullet lists**: Replace multi-pill filter rows with crisp native `<select>` dropdowns styled with `.select-dark` (on dark bands) or `.select-light` (on white bands).
+5. **No template chrome**: No ALL-CAPS tracked eyebrows, no `A · B · C` middle-dot strings, no `→` arrows appended to buttons.
 
-- **Student View (`/`)**: Centered mobile-first column (`max-w-[480px] mx-auto px-4`).
-  - Left-aligned copy for venue details and filters; center-aligned ONLY for the Spin Wheel stage and locked QR ticket focal block.
-- **Vendor Portal (`/vendor`)**: Responsive single-to-two-column workspace (`max-w-[960px] mx-auto px-4 sm:px-6`), left-aligned throughout.
+## 4. Bespoke Form & Dropdown Classes (`globals.css`)
 
-```text
-+-----------------------------------+
-| SpinEat Sunway   [Student|Vendor] |  <- Sticky AppShell header + Trust pill
-+-----------------------------------+
-|  Lunch 11:00–14:30   [Solo|Squad] |  <- Quiet controls
-|  [Halal] [≤RM15] [≤1.5km]         |  <- Compact hard filters
-|                                   |
-|          ╭─────────────╮          |
-|          │  SPIN WHEEL │          |  <- ONE bold focal moment (#FF3B1F)
-|          │   20% OFF   │          |
-|          ╰─────────────╯          |
-|        [ Spin for 20% off ]       |
-+-----------------------------------+
-```
-
-## 4. Non-Negotiable Design Rules
-
-1. **Spend boldness in one place**: The Spin Wheel, active discount tier (`20%` → `10%` → `5%`), and locked booking ticket carry the visual drama. Keep filters, headers, and secondary controls quiet.
-2. **No AI-template chrome**:
-   - No ALL-CAPS tracked-out eyebrow labels above headings.
-   - No middle-dot meta strings (`A · B · C`) — use clean spacing or subtle pills.
-   - No `→` arrows appended to button labels.
-   - No single-word italic/colored accent inside a headline.
-   - No uniform SaaS card grids with heavy drop shadows (`shadow-lg` everywhere). Prefer `1px solid var(--border-subtle)` on `--bg-surface`.
-3. **Copywriting**: Plain, active verbs in sentence case (`Lock this table`, `Skip for 10% off`, `Confirm check-in`, `Mark no-show`). No filler or apologetic error text.
-4. **Motion**: Purposeful only — smooth deceleration on the spin wheel, crisp press feedback on CTAs, and clean state transitions. Respect `prefers-reduced-motion`.
+- `.select-dark` — `#161616` background, `#FFFFFF` text, `1px solid rgba(255,255,255,0.16)`, custom crisp white chevron, `#C8FF2E` focus outline, `0px` radius.
+- `.select-light` — `#FFFFFF` background, `#0E0E0E` text, `1px solid rgba(14,14,14,0.22)`, custom crisp black chevron, `#0E0E0E` focus outline, `0px` radius.
+- `.input-dark` / `.input-light` — Matching sharp `0px`–`2px` hairline inputs.

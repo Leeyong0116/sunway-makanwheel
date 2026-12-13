@@ -1,38 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import {
-  Check,
-  User,
-  Users,
-  Clock,
-  AlertTriangle,
-  RotateCcw,
-  CloudRain,
-} from "lucide-react";
 import type { Booking, BookingStatus } from "@/lib/types";
-import type { ActionResult } from "@/lib/store";
-import { MEAL_SLOTS } from "@/lib/store";
 
 interface BookingQueueProps {
   bookings: Booking[];
-  selectedVendorId: string;
-  hydrated: boolean;
-  onConfirmArrival: (bookingId: string) => ActionResult;
-  onMarkNoShow: (bookingId: string) => ActionResult;
-  onUndoNoShow: (bookingId: string) => ActionResult;
+  onCheckIn: (
+    codeOrToken: string
+  ) => Promise<{ ok: boolean; booking?: Booking; error?: string }>;
+  onMarkNoShow: (
+    bookingId: string
+  ) => Promise<{ ok: boolean; booking?: Booking; error?: string }>;
+  onUndoNoShow: (
+    bookingId: string
+  ) => Promise<{ ok: boolean; booking?: Booking; error?: string }>;
 }
 
 type StatusFilter = "all" | BookingStatus;
 
-const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "active", label: "Upcoming" },
-  { id: "checked-in", label: "Checked in" },
-  { id: "no-show", label: "No-show" },
-  { id: "cancelled", label: "Cancelled" },
-];
+const SLOT_LABELS: Record<Booking["mealSlot"], string> = {
+  breakfast: "Breakfast",
+  lunch: "Lunch",
+  tea: "Tea",
+  dinner: "Dinner",
+  supper: "Supper",
+};
 
 function formatClock(ts: number): string {
   return new Intl.DateTimeFormat("en-MY", {
@@ -42,289 +34,274 @@ function formatClock(ts: number): string {
   }).format(new Date(ts));
 }
 
+function statusText(status: BookingStatus): string {
+  switch (status) {
+    case "active":
+      return "Active";
+    case "checked-in":
+      return "Checked in";
+    case "no-show":
+      return "No-show";
+    case "cancelled":
+      return "Cancelled";
+  }
+}
+
 export function BookingQueue({
   bookings,
-  selectedVendorId,
-  hydrated,
-  onConfirmArrival,
+  onCheckIn,
   onMarkNoShow,
   onUndoNoShow,
 }: BookingQueueProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const scopedBookings =
-    selectedVendorId === "all"
-      ? bookings
-      : bookings.filter((b) => b.vendorId === selectedVendorId);
 
   const visibleBookings =
     statusFilter === "all"
-      ? scopedBookings
-      : scopedBookings.filter((b) => b.status === statusFilter);
+      ? bookings
+      : bookings.filter((b) => b.status === statusFilter);
 
-  const countByStatus = (id: StatusFilter) =>
-    id === "all"
-      ? scopedBookings.length
-      : scopedBookings.filter((b) => b.status === id).length;
-
-  const getSlotLabel = (slotId: Booking["mealSlot"]) =>
-    MEAL_SLOTS.find((s) => s.id === slotId)?.shortLabel ?? slotId;
-
-  const handleArrival = (booking: Booking) => {
-    onConfirmArrival(booking.id);
-    setNotice(
-      `Checked in ${booking.studentName} (${booking.discountPercent}% off honored, +3 trust).`
-    );
-  };
-
-  const handleNoShow = (booking: Booking) => {
-    onMarkNoShow(booking.id);
-    setNotice(
-      `Marked ${booking.studentName} as no-show (-10 student trust applied).`
-    );
-  };
-
-  const handleUndoNoShow = (booking: Booking) => {
-    onUndoNoShow(booking.id);
-    setNotice(
-      `Forgave no-show for ${booking.studentName}. Restored +10 trust and marked checked in.`
-    );
-  };
-
-  const statusPill = (status: BookingStatus) => {
-    switch (status) {
-      case "active":
-        return "bg-warn-soft text-warn border-warn/25";
-      case "checked-in":
-        return "bg-trust-soft text-trust border-trust/25";
-      case "no-show":
-        return "bg-spin-soft text-spin border-spin/25";
-      case "cancelled":
-        return "bg-track text-muted border-line";
+  const handleCheckIn = async (booking: Booking) => {
+    setBusyId(booking.id);
+    setNotice(null);
+    const res = await onCheckIn(booking.checkInCode);
+    setBusyId(null);
+    if (res.ok) {
+      setNotice(
+        `Checked in ${booking.studentName}. Honor ${booking.discountPercent}% off (+3 student trust).`
+      );
+    } else {
+      setNotice(res.error ?? "Unable to check in booking.");
     }
   };
 
-  const statusLabel = (status: BookingStatus) => {
-    switch (status) {
-      case "active":
-        return "Upcoming";
-      case "checked-in":
-        return "Checked in";
-      case "no-show":
-        return "No-show";
-      case "cancelled":
-        return "Cancelled";
+  const handleNoShow = async (booking: Booking) => {
+    setBusyId(booking.id);
+    setNotice(null);
+    const res = await onMarkNoShow(booking.id);
+    setBusyId(null);
+    if (res.ok) {
+      setNotice(
+        `Marked ${booking.studentName} as no-show (-10 student trust applied).`
+      );
+    } else {
+      setNotice(res.error ?? "Unable to mark no-show.");
+    }
+  };
+
+  const handleUndo = async (booking: Booking) => {
+    setBusyId(booking.id);
+    setNotice(null);
+    const res = await onUndoNoShow(booking.id);
+    setBusyId(null);
+    if (res.ok) {
+      setNotice(
+        `Forgave no-show for ${booking.studentName}. Restored +10 trust and marked checked in.`
+      );
+    } else {
+      setNotice(res.error ?? "Unable to undo no-show.");
     }
   };
 
   return (
     <section
       aria-label="Live booking queue"
-      className="bg-surface border border-line rounded-2xl p-4 sm:p-5"
+      className="w-full bg-paper text-void border-b border-black/12"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="font-display font-bold text-lg text-ink">
-            Booking queue
-          </h2>
-          <p className="text-xs sm:text-sm text-muted mt-0.5">
-            Confirm arrivals, spot running-late pings, or forgive mistakes.
-          </p>
-        </div>
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <h2 className="font-display font-extrabold text-2xl tracking-tight text-void">
+              Booking queue
+            </h2>
+            <p className="mt-1 text-sm text-void/65">
+              Live student reservations synced from PostgreSQL.
+            </p>
+          </div>
 
-        {/* Status Filter Pills */}
-        <div
-          role="tablist"
-          aria-label="Filter bookings by status"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          {STATUS_FILTERS.map((tab) => {
-            const count = countByStatus(tab.id);
-            const active = statusFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setStatusFilter(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? "bg-ink text-white"
-                    : "bg-track text-muted hover:text-ink"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`tabular-nums text-[11px] ${
-                    active ? "text-white/80" : "text-muted"
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {notice && (
-        <div
-          role="status"
-          className="mt-3 px-3.5 py-2.5 rounded-xl bg-canvas border border-line text-xs font-medium text-ink flex items-center justify-between gap-2"
-        >
-          <span>{notice}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-muted hover:text-ink text-xs font-semibold shrink-0 cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Queue List */}
-      {visibleBookings.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-line bg-canvas/60 px-4 py-8 text-left">
-          <p className="text-sm font-semibold text-ink">
-            {scopedBookings.length === 0
-              ? "No bookings in queue yet"
-              : `No ${statusLabel(statusFilter as BookingStatus).toLowerCase()} bookings`}
-          </p>
-          <p className="mt-1 text-xs sm:text-sm text-muted max-w-md leading-relaxed">
-            {scopedBookings.length === 0
-              ? "When a Sunway student spins and locks a table, their booking and 4-digit check-in code appear here immediately."
-              : "Switch to another status filter above to see the rest of today's tables."}
-          </p>
-          {scopedBookings.length === 0 && (
-            <Link
-              href="/"
-              className="mt-3 inline-flex items-center px-3.5 py-2 rounded-xl bg-spin hover:bg-spin-hover text-white text-xs font-semibold transition-colors"
+          <div className="shrink-0">
+            <label htmlFor="booking-status-filter" className="sr-only">
+              Filter bookings by status
+            </label>
+            <select
+              id="booking-status-filter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+              className="select-light min-w-[180px]"
             >
-              Open Student Spin
-            </Link>
+              <option value="all">All statuses ({bookings.length})</option>
+              <option value="active">
+                Active ({bookings.filter((b) => b.status === "active").length})
+              </option>
+              <option value="checked-in">
+                Checked in (
+                {bookings.filter((b) => b.status === "checked-in").length})
+              </option>
+              <option value="no-show">
+                No-show ({bookings.filter((b) => b.status === "no-show").length}
+                )
+              </option>
+              <option value="cancelled">
+                Cancelled (
+                {bookings.filter((b) => b.status === "cancelled").length})
+              </option>
+            </select>
+          </div>
+        </div>
+
+        {notice && (
+          <div
+            role="status"
+            className="mt-4 py-2.5 px-3 border border-black/15 bg-black/[0.03] text-xs sm:text-sm font-medium text-void flex items-center justify-between gap-3"
+          >
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="text-xs font-semibold underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <div className="mt-6 overflow-x-auto">
+          {visibleBookings.length === 0 ? (
+            <div className="py-10 border-t border-black/12">
+              <p className="text-sm font-semibold text-void">
+                No bookings match this status.
+              </p>
+              <p className="mt-1 text-sm text-void/65">
+                New Sunway student reservations appear here immediately once
+                locked on the spin wheel.
+              </p>
+            </div>
+          ) : (
+            <table className="w-full border-collapse text-left min-w-[740px]">
+              <thead>
+                <tr className="border-y border-black/15 text-xs font-semibold text-void/65">
+                  <th className="py-3 pr-4">Student</th>
+                  <th className="py-3 px-4">Party</th>
+                  <th className="py-3 px-4">Code</th>
+                  <th className="py-3 px-4">Discount</th>
+                  <th className="py-3 px-4">ETA</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 pl-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/12 text-sm">
+                {visibleBookings.map((booking) => {
+                  const isBusy = busyId === booking.id;
+                  return (
+                    <tr
+                      key={booking.id}
+                      className="hover:bg-black/[0.02] transition-colors"
+                    >
+                      <td className="py-4 pr-4">
+                        <p className="font-semibold text-void">
+                          {booking.studentName}
+                        </p>
+                        <p className="text-xs text-void/60 mt-0.5">
+                          {SLOT_LABELS[booking.mealSlot]} {booking.studentEmail}
+                        </p>
+                      </td>
+
+                      <td className="py-4 px-4 tabular-nums text-void">
+                        {booking.partySize === 1
+                          ? "Solo (1)"
+                          : `Squad (${booking.partySize})`}
+                      </td>
+
+                      <td className="py-4 px-4 font-display font-extrabold text-base tracking-wider tabular-nums text-void">
+                        {booking.checkInCode}
+                      </td>
+
+                      <td className="py-4 px-4 font-display font-bold tabular-nums text-void">
+                        {booking.discountPercent}% off
+                      </td>
+
+                      <td className="py-4 px-4 tabular-nums">
+                        <p className="text-void font-medium">
+                          {formatClock(booking.arriveBy)}
+                        </p>
+                        {booking.latePingSent && booking.status === "active" ? (
+                          <p className="text-xs font-semibold text-danger mt-0.5">
+                            +10m late ping sent
+                          </p>
+                        ) : (
+                          <p className="text-xs text-void/60 mt-0.5">
+                            {booking.etaMinutes}m ETA
+                          </p>
+                        )}
+                      </td>
+
+                      <td className="py-4 px-4">
+                        <span
+                          className={`text-xs font-semibold ${
+                            booking.status === "no-show"
+                              ? "text-danger"
+                              : booking.status === "checked-in"
+                              ? "text-void"
+                              : "text-void/70"
+                          }`}
+                        >
+                          {statusText(booking.status)}
+                        </span>
+                        {booking.noShowUndone &&
+                          booking.status === "checked-in" && (
+                            <p className="text-[11px] text-void/60 mt-0.5">
+                              Forgiven
+                            </p>
+                          )}
+                      </td>
+
+                      <td className="py-4 pl-4 text-right whitespace-nowrap">
+                        {booking.status === "active" && (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleCheckIn(booking)}
+                              className="h-8 px-3 rounded-[2px] bg-void hover:bg-band text-paper text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                            >
+                              Check in
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleNoShow(booking)}
+                              className="h-8 px-3 rounded-[2px] border border-danger text-danger hover:bg-danger hover:text-paper text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                            >
+                              No-show
+                            </button>
+                          </div>
+                        )}
+
+                        {booking.status === "no-show" && (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleUndo(booking)}
+                            className="h-8 px-3 rounded-[2px] border border-void text-void hover:bg-void hover:text-paper text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            Undo no-show
+                          </button>
+                        )}
+
+                        {(booking.status === "checked-in" ||
+                          booking.status === "cancelled") && (
+                          <span className="text-xs text-void/45">Resolved</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </div>
-      ) : (
-        <ul className="mt-4 divide-y divide-line">
-          {visibleBookings.map((booking) => (
-            <li
-              key={booking.id}
-              className="py-3.5 first:pt-1 last:pb-0 flex flex-col gap-3"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-sm sm:text-base text-ink">
-                      {booking.studentName}
-                    </span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold ${statusPill(
-                        booking.status
-                      )}`}
-                    >
-                      {statusLabel(booking.status)}
-                    </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-spin-soft text-spin font-display font-bold text-xs tabular-nums">
-                      {booking.discountPercent}% off
-                    </span>
-                    {booking.noShowUndone && booking.status === "checked-in" && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-track text-muted text-[11px] font-medium">
-                        No-show forgiven
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Running Late (+10m) Courtesy Ping Banner */}
-                  {booking.status === "active" && booking.latePingSent && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-warn-soft border border-warn/25 text-warn text-xs font-semibold">
-                      <CloudRain className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        Running late (+10 min courtesy notified — student is on
-                        the way)
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                    {selectedVendorId === "all" && (
-                      <span className="font-medium text-ink">
-                        {booking.vendorName}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      {booking.mode === "squad" ? (
-                        <Users className="w-3.5 h-3.5" />
-                      ) : (
-                        <User className="w-3.5 h-3.5" />
-                      )}
-                      {booking.mode === "squad"
-                        ? `Squad (${booking.partySize})`
-                        : "Solo (1)"}
-                    </span>
-                    <span>{getSlotLabel(booking.mealSlot)}</span>
-                    <span className="tabular-nums">
-                      {booking.etaMinutes}m ETA
-                    </span>
-                    {hydrated && (
-                      <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Clock className="w-3.5 h-3.5" />
-                        Arrive by {formatClock(booking.arriveBy)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4-digit check-in code badge */}
-                <div className="shrink-0 text-right">
-                  <span className="block text-[11px] text-muted">Code</span>
-                  <span className="font-display font-extrabold text-lg tracking-wider tabular-nums text-ink">
-                    {booking.checkInCode}
-                  </span>
-                </div>
-              </div>
-
-              {/* Action row for active bookings */}
-              {booking.status === "active" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleArrival(booking)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-trust hover:bg-trust/90 text-white text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Confirm arrival</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleNoShow(booking)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-spin-soft hover:border-spin/30 text-spin text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>Mark no-show (-10 trust)</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Humane forgiveness action for no-show bookings */}
-              {booking.status === "no-show" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleUndoNoShow(booking)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-trust-soft hover:border-trust/30 hover:text-trust text-ink text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Undo no-show (+10 trust)</span>
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      </div>
     </section>
   );
 }

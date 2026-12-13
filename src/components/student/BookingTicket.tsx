@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
   BellRing,
@@ -11,15 +10,17 @@ import {
   ExternalLink,
   MapPin,
   Share2,
-  Store,
   Users,
   XCircle,
 } from "lucide-react";
-import { MEAL_SLOTS, useSpinEat } from "@/lib/store";
-import type { Booking } from "@/lib/types";
+import type { Booking, VendorDTO } from "@/lib/types";
+import { MEAL_SLOT_OPTIONS } from "./ModeAndFiltersBar";
 
-interface BookingTicketProps {
+export interface BookingTicketProps {
   booking: Booking;
+  vendor?: VendorDTO | null;
+  onCancelBooking: (bookingId: string) => Promise<{ ok: boolean; error?: string }>;
+  onRunningLate: (bookingId: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 function formatMinutesSeconds(totalSec: number): string {
@@ -28,17 +29,22 @@ function formatMinutesSeconds(totalSec: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function BookingTicket({ booking }: BookingTicketProps) {
-  const { vendors, cancelBooking, sendRunningLatePing } = useSpinEat();
+export function BookingTicket({
+  booking,
+  vendor,
+  onCancelBooking,
+  onRunningLate,
+}: BookingTicketProps) {
   const [graceSecondsLeft, setGraceSecondsLeft] = useState(600);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [latePingError, setLatePingError] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [busyAction, setBusyAction] = useState<"late" | "cancel" | null>(null);
   const [copiedWhatsapp, setCopiedWhatsapp] = useState(false);
 
-  const vendor = vendors.find((v) => v.id === booking.vendorId);
-  const slotMeta =
-    MEAL_SLOTS.find((s) => s.id === booking.mealSlot) ?? MEAL_SLOTS[1];
+  const slotLabel =
+    MEAL_SLOT_OPTIONS.find((s) => s.id === booking.mealSlot)?.label ??
+    booking.mealSlot;
 
   const arriveByLabel = useMemo(() => {
     const arriveDate = new Date(booking.arriveBy);
@@ -72,8 +78,10 @@ export function BookingTicket({ booking }: BookingTicketProps) {
 
   const canGraceCancel = graceSecondsLeft > 0;
 
-  const handleCancel = () => {
-    const res = cancelBooking(booking.id);
+  const handleCancel = async () => {
+    setBusyAction("cancel");
+    const res = await onCancelBooking(booking.id);
+    setBusyAction(null);
     if (!res.ok) {
       setCancelError(res.error ?? "Unable to cancel this booking.");
     } else {
@@ -82,8 +90,10 @@ export function BookingTicket({ booking }: BookingTicketProps) {
     }
   };
 
-  const handleRunningLate = () => {
-    const res = sendRunningLatePing(booking.id);
+  const handleRunningLate = async () => {
+    setBusyAction("late");
+    const res = await onRunningLate(booking.id);
+    setBusyAction(null);
     if (!res.ok) {
       setLatePingError(res.error ?? "Unable to notify vendor right now.");
     } else {
@@ -104,226 +114,228 @@ export function BookingTicket({ booking }: BookingTicketProps) {
 
   return (
     <section
-      aria-label="Active booking ticket"
-      className="rounded-3xl bg-surface border border-line overflow-hidden"
+      aria-label="Active booking pass"
+      className="w-full bg-paper text-void border-b border-black/12"
     >
-      {/* Top Header Strip */}
-      <div className="px-5 pt-5 pb-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-trust-soft text-trust text-xs font-semibold">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Table locked</span>
-          </span>
-
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-spin text-white font-display font-extrabold text-sm tabular-nums">
-            {booking.discountPercent}% off
-          </span>
-        </div>
-
-        <div>
-          <h1 className="font-display font-extrabold text-2xl text-ink tracking-tight leading-snug">
-            {booking.vendorName}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-muted">
-            <span className="inline-flex items-center gap-1 text-ink font-medium">
-              <MapPin className="w-3.5 h-3.5 text-muted" />
-              {booking.vendorArea}
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Left Column: Booking Details & Controls */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="flex items-center justify-between gap-4 border-b border-black/12 pb-4">
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-void">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Table locked</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-canvas border border-line">
-              {slotMeta.label}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-canvas border border-line">
-              <Users className="w-3 h-3" />
-              {booking.mode === "solo"
-                ? "Solo (1)"
-                : `Squad (${booking.partySize})`}
+            <span className="px-3 py-1 bg-void text-lime font-display font-extrabold text-sm tabular-nums rounded-[2px]">
+              {booking.discountPercent}% off
             </span>
           </div>
-        </div>
 
-        {/* Dish Estimate */}
-        <div className="rounded-2xl bg-canvas border border-line px-3.5 py-2.5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs text-muted">Signature pick</p>
-            <p className="text-sm font-semibold text-ink truncate">
-              {booking.signatureDish}
+          <div className="space-y-2">
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.06]">
+              {booking.vendorName}
+            </h1>
+            <p className="text-sm text-void/70 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 shrink-0" />
+              <span>{booking.vendorArea}</span>
             </p>
           </div>
-          <div className="text-right shrink-0">
-            <p className="text-[11px] text-muted line-through tabular-nums">
-              RM {booking.signaturePriceRm.toFixed(2)}
-            </p>
-            <p className="font-display font-bold text-base text-spin tabular-nums">
-              RM {discountedEstimate}
-            </p>
-          </div>
-        </div>
-      </div>
 
-      {/* Tactile Perforated Ticket Divider */}
-      <div className="relative h-5 flex items-center ticket-divider">
-        <div className="w-full border-t border-dashed border-line mx-4" />
-      </div>
-
-      {/* Center QR & 4-Digit Code Block */}
-      <div className="px-5 pt-2 pb-5 flex flex-col items-center text-center">
-        <p className="text-xs text-muted mb-3">
-          Show this QR or 4-digit code at the counter
-        </p>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-line inline-flex items-center justify-center">
-          <QRCodeSVG
-            value={booking.qrPayload}
-            size={156}
-            fgColor="#141824"
-            bgColor="#FFFFFF"
-            level="M"
-          />
-        </div>
-
-        <div className="mt-4">
-          <p className="text-xs text-muted">Check-in code</p>
-          <p className="font-display font-extrabold text-3xl tracking-[0.22em] text-ink tabular-nums mt-0.5 pl-[0.22em]">
-            {booking.checkInCode}
-          </p>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs text-muted">
-          <span className="inline-flex items-center gap-1 tabular-nums text-ink font-medium">
-            <Clock className="w-3.5 h-3.5 text-muted" />
-            {arriveByLabel
-              ? `Arrive by ${arriveByLabel}`
-              : `Arrive within ${booking.etaMinutes} min`}
-          </span>
-          <span className="tabular-nums">Ref {booking.id}</span>
-        </div>
-
-        {/* Running Late (+10m) Humane Courtesy */}
-        <div className="w-full mt-4">
-          {booking.latePingSent ? (
-            <div className="rounded-2xl bg-trust-soft border border-trust/25 px-3.5 py-2.5 text-xs text-trust font-semibold flex items-center justify-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>Vendor notified (+10 min grace, no trust penalty)</span>
+          {/* Hairline Spec Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-b border-black/12">
+            <div className="py-3.5 pr-4 border-b sm:border-b-0 border-r border-black/12">
+              <p className="text-[11px] text-void/60">Meal slot</p>
+              <p className="text-sm font-semibold mt-0.5">{slotLabel}</p>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleRunningLate}
-              className="w-full py-2.5 px-4 rounded-xl bg-warn-soft/70 hover:bg-warn-soft border border-warn/25 text-ink text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <BellRing className="w-3.5 h-3.5 text-warn" />
-              <span>Running late (+10m)</span>
-            </button>
-          )}
-          {latePingError && (
-            <p className="text-xs text-spin font-medium mt-1.5">
-              {latePingError}
-            </p>
-          )}
-        </div>
+            <div className="py-3.5 pl-4 sm:px-4 border-b sm:border-b-0 sm:border-r border-black/12">
+              <p className="text-[11px] text-void/60">Party</p>
+              <p className="text-sm font-semibold mt-0.5 flex items-center gap-1">
+                <Users className="w-3.5 h-3.5" />
+                <span>
+                  {booking.partySize === 1
+                    ? "Solo (1)"
+                    : `Squad (${booking.partySize})`}
+                </span>
+              </p>
+            </div>
+            <div className="py-3.5 pr-4 sm:px-4 border-r border-black/12">
+              <p className="text-[11px] text-void/60">Arrive by</p>
+              <p className="text-sm font-semibold tabular-nums mt-0.5 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                <span>{arriveByLabel}</span>
+              </p>
+            </div>
+            <div className="py-3.5 pl-4">
+              <p className="text-[11px] text-void/60">Est. dish</p>
+              <p className="font-display font-bold text-base tabular-nums mt-0.5">
+                RM {discountedEstimate}
+              </p>
+            </div>
+          </div>
 
-        {/* Squad WhatsApp Invite Button */}
-        {booking.partySize > 1 && (
-          <button
-            type="button"
-            onClick={handleCopyWhatsapp}
-            className="w-full mt-2 py-2.5 px-4 rounded-xl bg-trust-soft hover:opacity-95 border border-trust/25 text-trust text-xs font-semibold transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
-          >
-            {copiedWhatsapp ? (
-              <>
-                <Check className="w-3.5 h-3.5" />
-                <span>Copied WhatsApp invite</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Copy WhatsApp invite</span>
-              </>
-            )}
-          </button>
-        )}
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="text-void/70">Signature pick</span>
+            <span className="font-semibold text-right">
+              {booking.signatureDish}{" "}
+              <span className="text-void/50 line-through font-normal tabular-nums ml-1">
+                RM {booking.signaturePriceRm.toFixed(2)}
+              </span>
+            </span>
+          </div>
 
-        {/* Navigation & Vendor Demo Actions */}
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-          {vendor && (
-            <a
-              href={vendor.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition-opacity"
-            >
-              <span>Open in Google Maps</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-          <Link
-            href="/vendor"
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-canvas border border-line text-ink text-xs font-semibold hover:border-ink/40 transition-colors"
-          >
-            <Store className="w-3.5 h-3.5" />
-            <span>Verify in Vendor Portal</span>
-          </Link>
-        </div>
-
-        {/* 10-Minute Grace Cancel Section */}
-        <div className="w-full mt-5 pt-4 border-t border-line text-left">
-          {canGraceCancel ? (
-            confirmingCancel ? (
-              <div className="rounded-2xl bg-canvas border border-line p-3.5 space-y-2.5">
-                <p className="text-xs font-semibold text-ink">
-                  Cancel this table within your grace window?
-                </p>
-                <p className="text-xs text-muted leading-relaxed">
-                  No Trust Score penalty. Your remaining spins for{" "}
-                  {slotMeta.label} will close immediately.
-                </p>
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="flex-1 py-2 px-3 rounded-xl bg-spin text-white text-xs font-semibold hover:bg-spin-hover transition-colors cursor-pointer"
-                  >
-                    Confirm cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingCancel(false)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-surface border border-line text-ink text-xs font-semibold hover:border-ink/40 transition-colors cursor-pointer"
-                  >
-                    Keep table
-                  </button>
-                </div>
+          {/* Courtesy Ping & Actions */}
+          <div className="space-y-2.5 pt-2">
+            {booking.latePingSent ? (
+              <div className="px-4 py-3 border border-black/20 bg-black/[0.03] text-xs font-semibold text-void flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Vendor notified (+10 min grace, no trust penalty)</span>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-ink">
-                    Grace cancel open ({formatMinutesSeconds(graceSecondsLeft)})
-                  </p>
-                  <p className="text-[11px] text-muted leading-snug mt-0.5">
-                    No trust penalty, but {slotMeta.shortLabel} spins close.
-                  </p>
-                </div>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={handleRunningLate}
+                className="w-full py-3 px-4 border border-void hover:bg-void hover:text-paper disabled:opacity-50 text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                <BellRing className="w-4 h-4" />
+                <span>
+                  {busyAction === "late"
+                    ? "Notifying vendor..."
+                    : "Running late (+10m)"}
+                </span>
+              </button>
+            )}
+            {latePingError && (
+              <p className="text-xs text-danger font-medium">{latePingError}</p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {vendor?.mapsUrl && (
+                <a
+                  href={vendor.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-3 px-4 bg-void text-paper hover:opacity-90 text-xs font-bold rounded-[2px] transition-opacity flex items-center justify-center gap-1.5"
+                >
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+
+              {booking.partySize > 1 && (
                 <button
                   type="button"
-                  onClick={() => setConfirmingCancel(true)}
-                  className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-muted hover:text-spin hover:border-spin/40 transition-colors cursor-pointer"
+                  onClick={handleCopyWhatsapp}
+                  className="py-3 px-4 bg-lime hover:bg-lime-hover text-void text-xs font-bold rounded-[2px] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <XCircle className="w-3.5 h-3.5" />
-                  <span>Cancel table</span>
+                  {copiedWhatsapp ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Copied WhatsApp invite</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>Copy WhatsApp invite</span>
+                    </>
+                  )}
                 </button>
-              </div>
-            )
-          ) : (
-            <p className="text-xs text-muted">
-              The 10-minute grace cancel window has ended. Check in at{" "}
-              {booking.vendorName} to protect your Trust Score.
-            </p>
-          )}
+              )}
+            </div>
+          </div>
 
-          {cancelError && (
-            <p className="text-xs text-spin font-medium mt-2">{cancelError}</p>
-          )}
+          {/* 10-Minute Grace Cancel */}
+          <div className="pt-4 border-t border-black/12">
+            {canGraceCancel ? (
+              confirmingCancel ? (
+                <div className="border border-danger p-4 space-y-3">
+                  <p className="text-xs font-bold text-void">
+                    Cancel this table within your 10-minute grace window?
+                  </p>
+                  <p className="text-xs text-void/70 leading-relaxed">
+                    No Trust Score penalty. Your remaining spins for {slotLabel}{" "}
+                    will close immediately.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={handleCancel}
+                      className="py-2.5 px-3 bg-danger text-paper text-xs font-bold rounded-[2px] cursor-pointer disabled:opacity-50"
+                    >
+                      {busyAction === "cancel"
+                        ? "Cancelling..."
+                        : "Confirm cancel"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingCancel(false)}
+                      className="py-2.5 px-3 border border-black/25 text-void text-xs font-semibold rounded-[2px] cursor-pointer"
+                    >
+                      Keep table
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold text-void tabular-nums">
+                      Grace cancel open ({formatMinutesSeconds(graceSecondsLeft)})
+                    </p>
+                    <p className="text-xs text-void/65 mt-0.5">
+                      No trust penalty, but {slotLabel} spins close.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingCancel(true)}
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 border border-black/25 hover:border-danger hover:text-danger text-xs font-semibold rounded-[2px] transition-colors cursor-pointer"
+                  >
+                    <XCircle className="w-3.5 h-3.5" />
+                    <span>Cancel booking</span>
+                  </button>
+                </div>
+              )
+            ) : (
+              <p className="text-xs text-void/65">
+                The 10-minute grace cancel window has ended. Show up at{" "}
+                {booking.vendorName} to protect your Trust Score.
+              </p>
+            )}
+
+            {cancelError && (
+              <p className="text-xs text-danger font-medium mt-2">
+                {cancelError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: QR Code & Giant 4-Digit Code */}
+        <div className="lg:col-span-5 lg:border-l border-black/12 lg:pl-10 flex flex-col items-center justify-center text-center space-y-5">
+          <p className="text-xs font-medium text-void/65">
+            Present this QR or 4-digit code at the counter
+          </p>
+
+          <div className="p-4 border border-black/15 bg-paper inline-flex items-center justify-center">
+            <QRCodeSVG
+              value={booking.qrPayload}
+              size={188}
+              fgColor="#0E0E0E"
+              bgColor="#FFFFFF"
+              level="M"
+            />
+          </div>
+
+          <div>
+            <p className="text-xs text-void/60">Check-in code</p>
+            <p className="font-display font-extrabold text-5xl tracking-[0.22em] text-void tabular-nums mt-1 pl-[0.22em]">
+              {booking.checkInCode}
+            </p>
+          </div>
+
+          <p className="text-xs text-void/55 tabular-nums">
+            Booking ref {booking.id}
+          </p>
         </div>
       </div>
     </section>

@@ -1,81 +1,320 @@
 "use client";
 
-import React, { useState } from "react";
-import { useSpinEat } from "@/lib/store";
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import type {
+  Booking,
+  MealSlot,
+  VendorDashboardResponse,
+  VendorOfferPatch,
+  VendorPreset,
+  VendorQuota,
+} from "@/lib/types";
 import { VendorHeader } from "@/components/vendor/VendorHeader";
 import { CheckInPanel } from "@/components/vendor/CheckInPanel";
 import { BookingQueue } from "@/components/vendor/BookingQueue";
 import { QuotaManager } from "@/components/vendor/QuotaManager";
-import { OnboardVendorModal } from "@/components/vendor/OnboardVendorModal";
 
 export default function VendorPortalPage() {
-  const {
-    hydrated,
-    vendors,
-    bookings,
-    activeMealSlot,
-    selectedVendorId,
-    setSelectedVendorId,
-    checkInBooking,
-    markNoShow,
-    undoNoShow,
-    updateVendorQuota,
-    addVendor,
-    updateVendorOffer,
-    applyVendorPreset,
-    getVendorMetrics,
-  } = useSpinEat();
+  const [data, setData] = useState<VendorDashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<"unauth" | "forbidden" | null>(
+    null
+  );
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [onboardOpen, setOnboardOpen] = useState(false);
+  const [selectedVendorId, setSelectedVendorId] = useState<string | undefined>(
+    undefined
+  );
+  const [selectedSlot, setSelectedSlot] = useState<MealSlot | undefined>(
+    undefined
+  );
 
-  const metrics = getVendorMetrics(selectedVendorId);
+  const fetchDashboard = useCallback(
+    async (vendorId?: string, slot?: MealSlot) => {
+      try {
+        const params = new URLSearchParams();
+        if (vendorId) params.set("vendorId", vendorId);
+        if (slot) params.set("slot", slot);
+        const query = params.toString();
+        const res = await fetch(
+          `/api/vendor/dashboard${query ? `?${query}` : ""}`,
+          { cache: "no-store" }
+        );
 
-  return (
-    <div className="space-y-4 sm:space-y-5">
-      <VendorHeader
-        vendors={vendors}
-        selectedVendorId={selectedVendorId}
-        onSelectVendor={setSelectedVendorId}
-        bookings={bookings}
-        activeMealSlot={activeMealSlot}
-        metrics={metrics}
-        onOpenOnboard={() => setOnboardOpen(true)}
-      />
+        if (res.status === 401) {
+          setAuthError("unauth");
+          setData(null);
+          setLoading(false);
+          return;
+        }
+        if (res.status === 403) {
+          setAuthError("forbidden");
+          setData(null);
+          setLoading(false);
+          return;
+        }
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          setLoadError(body.error ?? "Failed to load vendor portal.");
+          setLoading(false);
+          return;
+        }
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] gap-4 sm:gap-5 items-start">
-        <div className="space-y-4 sm:space-y-5 min-w-0">
-          <CheckInPanel
-            bookings={bookings}
-            selectedVendorId={selectedVendorId}
-            onCheckIn={checkInBooking}
-          />
-          <BookingQueue
-            bookings={bookings}
-            selectedVendorId={selectedVendorId}
-            hydrated={hydrated}
-            onConfirmArrival={checkInBooking}
-            onMarkNoShow={markNoShow}
-            onUndoNoShow={undoNoShow}
-          />
-        </div>
+        const payload = (await res.json()) as VendorDashboardResponse;
+        setAuthError(null);
+        setLoadError(null);
+        setData(payload);
+        setLoading(false);
+      } catch {
+        setLoadError("Network error while loading vendor portal.");
+        setLoading(false);
+      }
+    },
+    []
+  );
 
-        <div className="min-w-0 lg:sticky lg:top-20">
-          <QuotaManager
-            vendors={vendors}
-            selectedVendorId={selectedVendorId}
-            onSelectVendor={setSelectedVendorId}
-            activeMealSlot={activeMealSlot}
-            onUpdateQuota={updateVendorQuota}
-            onApplyPreset={applyVendorPreset}
-            onUpdateOffer={updateVendorOffer}
-          />
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!active) return;
+      await fetchDashboard(selectedVendorId, selectedSlot);
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [fetchDashboard, selectedVendorId, selectedSlot]);
+
+  const handleSelectVendor = (vendorId: string) => {
+    setSelectedVendorId(vendorId);
+  };
+
+  const handleSelectSlot = (slot: MealSlot) => {
+    setSelectedSlot(slot);
+  };
+
+  const handleCheckIn = async (
+    codeOrToken: string
+  ): Promise<{ ok: boolean; booking?: Booking; error?: string }> => {
+    try {
+      const res = await fetch("/api/vendor/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          codeOrToken,
+          vendorId: data?.vendor.id,
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        booking?: Booking;
+        error?: string;
+      };
+      if (!res.ok) {
+        return { ok: false, error: body.error ?? "Check-in failed." };
+      }
+      await fetchDashboard(data?.vendor.id, selectedSlot ?? data?.activeSlot);
+      return { ok: true, booking: body.booking };
+    } catch {
+      return { ok: false, error: "Network error during check-in." };
+    }
+  };
+
+  const handleMarkNoShow = async (
+    bookingId: string
+  ): Promise<{ ok: boolean; booking?: Booking; error?: string }> => {
+    try {
+      const res = await fetch("/api/vendor/noshow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        booking?: Booking;
+        error?: string;
+      };
+      if (!res.ok) {
+        return { ok: false, error: body.error ?? "Failed to mark no-show." };
+      }
+      await fetchDashboard(data?.vendor.id, selectedSlot ?? data?.activeSlot);
+      return { ok: true, booking: body.booking };
+    } catch {
+      return { ok: false, error: "Network error while marking no-show." };
+    }
+  };
+
+  const handleUndoNoShow = async (
+    bookingId: string
+  ): Promise<{ ok: boolean; booking?: Booking; error?: string }> => {
+    try {
+      const res = await fetch("/api/vendor/undo-noshow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        booking?: Booking;
+        error?: string;
+      };
+      if (!res.ok) {
+        return { ok: false, error: body.error ?? "Failed to undo no-show." };
+      }
+      await fetchDashboard(data?.vendor.id, selectedSlot ?? data?.activeSlot);
+      return { ok: true, booking: body.booking };
+    } catch {
+      return { ok: false, error: "Network error while undoing no-show." };
+    }
+  };
+
+  const handleUpdateQuota = async (
+    slot: MealSlot,
+    patch: Partial<VendorQuota>
+  ) => {
+    if (!data) return;
+    await fetch("/api/vendor/quotas", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vendorId: data.vendor.id,
+        mealSlot: slot,
+        ...patch,
+      }),
+    });
+    await fetchDashboard(data.vendor.id, selectedSlot ?? data.activeSlot);
+  };
+
+  const handleApplyPreset = async (preset: VendorPreset) => {
+    if (!data) return;
+    await fetch("/api/vendor/preset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vendorId: data.vendor.id,
+        preset,
+      }),
+    });
+    await fetchDashboard(data.vendor.id, selectedSlot ?? data.activeSlot);
+  };
+
+  const handleUpdateOffer = async (patch: VendorOfferPatch): Promise<boolean> => {
+    if (!data) return false;
+    const res = await fetch("/api/vendor/offer", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vendorId: data.vendor.id,
+        ...patch,
+      }),
+    });
+    if (!res.ok) return false;
+    await fetchDashboard(data.vendor.id, selectedSlot ?? data.activeSlot);
+    return true;
+  };
+
+  if (loading) {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center justify-center px-5">
+        <p className="font-display font-bold text-lg text-muted">
+          Loading vendor counter...
+        </p>
+      </div>
+    );
+  }
+
+  if (authError === "unauth") {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
+          <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-paper">
+            Vendor sign-in required
+          </h1>
+          <p className="mt-2 text-sm text-muted max-w-md">
+            Sign in with a partner vendor or admin account to manage live
+            check-ins and meal slot quotas.
+          </p>
+          <Link
+            href="/login"
+            className="mt-6 inline-flex items-center h-11 px-6 rounded-[2px] bg-lime hover:bg-lime-hover text-void text-sm font-semibold transition-colors"
+          >
+            Sign in
+          </Link>
         </div>
       </div>
+    );
+  }
 
-      <OnboardVendorModal
-        open={onboardOpen}
-        onClose={() => setOnboardOpen(false)}
-        onAddVendor={addVendor}
+  if (authError === "forbidden") {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
+          <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-danger">
+            403 Access denied
+          </h1>
+          <p className="mt-2 text-sm text-muted max-w-md">
+            This portal is restricted to verified Sunway partner vendors and
+            platform administrators.
+          </p>
+          <Link
+            href="/"
+            className="mt-6 inline-flex items-center h-11 px-6 rounded-[2px] bg-paper text-void text-sm font-semibold transition-colors"
+          >
+            Return to Student Spin
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError || !data) {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-void text-paper flex items-center">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16">
+          <h1 className="font-display font-extrabold text-2xl text-paper">
+            Unable to load vendor dashboard
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            {loadError ?? "No vendor data available."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void fetchDashboard(selectedVendorId, selectedSlot)}
+            className="mt-5 h-10 px-5 rounded-[2px] bg-lime text-void text-sm font-semibold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full flex flex-col">
+      <VendorHeader
+        vendor={data.vendor}
+        vendors={data.vendors}
+        activeSlot={data.activeSlot}
+        metrics={data.metrics}
+        onSelectVendor={handleSelectVendor}
+        onSelectSlot={handleSelectSlot}
+      />
+
+      <CheckInPanel vendorId={data.vendor.id} onCheckIn={handleCheckIn} />
+
+      <BookingQueue
+        bookings={data.bookings}
+        onCheckIn={handleCheckIn}
+        onMarkNoShow={handleMarkNoShow}
+        onUndoNoShow={handleUndoNoShow}
+      />
+
+      <QuotaManager
+        vendor={data.vendor}
+        activeSlot={data.activeSlot}
+        onUpdateQuota={handleUpdateQuota}
+        onApplyPreset={handleApplyPreset}
+        onUpdateOffer={handleUpdateOffer}
       />
     </div>
   );

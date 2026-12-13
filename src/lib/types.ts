@@ -1,3 +1,5 @@
+export type UserRole = "STUDENT" | "VENDOR" | "ADMIN";
+
 export type MealSlot = "breakfast" | "lunch" | "tea" | "dinner" | "supper";
 
 export interface MealSlotMeta {
@@ -25,6 +27,8 @@ export type EtaMinutes = 15 | 30 | 45;
 
 export type VendorPreset = "boost-offpeak" | "cap-lunch" | "pause-all";
 
+export type DbMode = "postgres" | "memory-preview";
+
 export interface VendorQuota {
   enabled: boolean;
   totalTables: number;
@@ -46,7 +50,10 @@ export interface Vendor {
   name: string;
   area: SunwayArea;
   address: string;
+  cuisine?: string;
+  budgetTier?: BudgetTier;
   distanceKm: number;
+  distanceRing?: DistanceRing;
   walkMinutes: number;
   dietaryTags: DietaryTag[];
   avgPriceRm: number;
@@ -62,13 +69,24 @@ export interface Vendor {
     lng: number;
   };
   mapsUrl: string;
+  active?: boolean;
+  approved?: boolean;
   quotas: Record<MealSlot, VendorQuota>;
+}
+
+export interface VendorDTO extends Vendor {
+  cuisine: string;
+  budgetTier: BudgetTier;
+  distanceRing: DistanceRing;
+  active: boolean;
+  approved: boolean;
 }
 
 export interface NewVendorInput {
   name: string;
   area: SunwayArea;
   address?: string;
+  cuisine?: string;
   distanceKm: number;
   dietaryTags: DietaryTag[];
   avgPriceRm: number;
@@ -77,6 +95,9 @@ export interface NewVendorInput {
   offerNote?: string;
   campusLandmark?: string;
   maxPartySize?: number;
+  mapsUrl?: string;
+  active?: boolean;
+  approved?: boolean;
 }
 
 export interface VendorOfferPatch {
@@ -104,7 +125,16 @@ export interface SpinSession {
   activeBookingId: string | null;
 }
 
+export interface SpinSessionDTO extends SpinSession {
+  id: string;
+  dateKey: string;
+  pendingDiscount: DiscountPercent | null;
+  pendingVendor: VendorDTO | null;
+}
+
 export type BookingStatus = "active" | "checked-in" | "cancelled" | "no-show";
+
+export type ApiBookingStatus = "ACTIVE" | "CHECKED_IN" | "CANCELLED" | "NO_SHOW";
 
 export interface Booking {
   id: string;
@@ -130,6 +160,7 @@ export interface Booking {
   graceCancelUntil: number;
   arriveBy: number;
   resolvedAt?: number;
+  estimatedSavedRm?: number;
 }
 
 export interface TrustEvent {
@@ -137,17 +168,20 @@ export interface TrustEvent {
   delta: number;
   reason: string;
   vendorName?: string;
+  bookingId?: string | null;
   timestamp: number;
   resultingScore: number;
 }
 
 export interface StudentProfile {
+  id?: string;
   name: string;
   email: string;
   campus: string;
   university: string;
   verified: boolean;
   trustScore: number;
+  cooldownUntil?: number | null;
   trustHistory: TrustEvent[];
 }
 
@@ -164,4 +198,97 @@ export interface VendorMetrics {
   showUpRatePct: number;
   estimatedRevenueRm: number;
   seatsLeftForActiveSlot: number;
+}
+
+export interface AuthUserDTO {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  campus: string;
+  verified: boolean;
+  trustScore: number;
+  cooldownUntil: string | null;
+  vendorId: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogDTO {
+  id: string;
+  actorId: string;
+  actorName: string;
+  actorEmail: string;
+  actorRole: UserRole;
+  action: string;
+  targetType: string;
+  targetId: string;
+  meta: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface RedisHealth {
+  mode: "upstash" | "memory-fallback";
+  connected: boolean;
+  latencyMs: number | null;
+}
+
+export interface StudentBootstrapResponse {
+  user: AuthUserDTO;
+  currentMealSlot: MealSlot;
+  dateKey: string;
+  session: SpinSessionDTO;
+  activeBooking: Booking | null;
+  bookings: Booking[];
+  trustEvents: TrustEvent[];
+  stats: StudentStats;
+  eligibleVendors: VendorDTO[];
+  allVendors: VendorDTO[];
+  nextDiscount: DiscountPercent | null;
+}
+
+export interface SpinResponse {
+  session: SpinSessionDTO;
+  vendor: VendorDTO;
+  discountPercent: DiscountPercent;
+  pendingExpiresAt: number;
+  remainingAttempts: number;
+}
+
+export interface VendorDashboardResponse {
+  user: AuthUserDTO;
+  vendor: VendorDTO;
+  vendors: VendorDTO[];
+  activeSlot: MealSlot;
+  metrics: VendorMetrics;
+  bookings: Booking[];
+}
+
+export interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  campus: string;
+  verified: boolean;
+  trustScore: number;
+  cooldownUntil: string | null;
+  vendorId: string | null;
+  vendorName: string | null;
+  bookingsCount: number;
+  createdAt: string;
+}
+
+export interface AdminOverviewResponse {
+  dbMode: DbMode;
+  redis: RedisHealth;
+  kpis: {
+    totalStudents: number;
+    activeVendors: number;
+    pendingVendors: number;
+    bookingsToday: number;
+    platformShowUpRatePct: number;
+    flaggedUsersCount: number;
+    totalSavedRm: number;
+  };
+  recentBookings: Booking[];
 }

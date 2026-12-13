@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Syne, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   display: "swap",
@@ -19,13 +18,13 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SpinEat Sunway — Spin, Lock & Eat",
+  title: "SpinEat Sunway — Spin Once. Lock 20% Off.",
   description:
-    "Decaying-discount spin wheel with instant table booking and QR check-in for Bandar Sunway university students.",
+    "Decaying-discount spin wheel with instant table booking, QR check-in, and Trust Score for Bandar Sunway university students.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F8FA",
+  themeColor: "#0E0E0E",
   width: "device-width",
   initialScale: 1,
 };
@@ -36,14 +35,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${bricolage.variable} ${jakarta.variable} h-full`}
-    >
-      <body className="min-h-full font-sans bg-canvas text-ink">
-        <StoreProvider>
-          <AppShell>{children}</AppShell>
-        </StoreProvider>
+    <html lang="en" className={`${syne.variable} ${jakarta.variable} h-full`}>
+      <body className="min-h-full font-sans bg-void text-paper">
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

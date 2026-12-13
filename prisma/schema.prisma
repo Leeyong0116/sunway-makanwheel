@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  STUDENT
+  VENDOR
+  ADMIN
+}
+
+enum BookingStatus {
+  ACTIVE
+  CHECKED_IN
+  CANCELLED
+  NO_SHOW
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String
+  email         String        @unique
+  passwordHash  String
+  role          UserRole      @default(STUDENT)
+  campus        String        @default("Sunway University")
+  verified      Boolean       @default(true)
+  trustScore    Int           @default(100)
+  cooldownUntil DateTime?
+  vendorId      String?
+  vendor        Vendor?       @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  spinSessions  SpinSession[]
+  bookings      Booking[]
+  trustEvents   TrustEvent[]
+  auditLogs     AuditLog[]    @relation("AuditActor")
+
+  @@index([role])
+  @@index([vendorId])
+}
+
+model Vendor {
+  id               String        @id
+  name             String
+  area             String
+  address          String        @default("")
+  campusLandmark   String
+  cuisine          String
+  dietaryTags      String[]
+  budgetTier       String
+  distanceKm       Float
+  distanceRing     Float
+  walkMinutes      Int           @default(10)
+  signatureDish    String
+  signaturePriceRm Float         @default(15)
+  avgPriceRm       Float
+  offerNote        String
+  soloFriendly     Boolean       @default(true)
+  maxPartySize     Int           @default(6)
+  vibeNote         String        @default("")
+  lat              Float         @default(3.067)
+  lng              Float         @default(101.605)
+  mapsUrl          String
+  active           Boolean       @default(true)
+  approved         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  quotas           VendorQuota[]
+  bookings         Booking[]
+  users            User[]
+
+  @@index([area])
+  @@index([active, approved])
+}
+
+model VendorQuota {
+  id             String  @id @default(cuid())
+  vendorId       String
+  vendor         Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  mealSlot       String
+  isOpen         Boolean @default(true)
+  seatsTotal     Int     @default(4)
+  seatsRemaining Int     @default(4)
+  maxDiscount    Int     @default(20)
+
+  @@unique([vendorId, mealSlot])
+  @@index([mealSlot])
+}
+
+model SpinSession {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey           String
+  mealSlot          String
+  attemptsUsed      Int       @default(0)
+  rejectedVendorIds String[]
+  pendingVendorId   String?
+  pendingDiscount   Int?
+  pendingExpiresAt  DateTime?
+  locked            Boolean   @default(false)
+  bookingId         String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, dateKey, mealSlot])
+  @@index([userId, dateKey])
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  code             String
+  qrToken          String        @unique
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendorId         String
+  vendor           Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  mealSlot         String
+  partySize        Int           @default(1)
+  discountPercent  Int
+  estimatedSavedRm Float         @default(0)
+  etaMinutes       Int           @default(30)
+  arriveBy         DateTime
+  latePingSent     Boolean       @default(false)
+  latePingAt       DateTime?
+  status           BookingStatus @default(ACTIVE)
+  noShowUndone     Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  checkedInAt      DateTime?
+
+  @@index([userId, status])
+  @@index([vendorId, status])
+  @@index([code])
+}
+
+model TrustEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    String
+  bookingId String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation("AuditActor", fields: [actorId], references: [id], onDelete: Cascade)
+  action     String
+  targetType String
+  targetId   String
+  meta       Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+}
