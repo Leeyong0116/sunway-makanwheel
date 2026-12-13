@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Core 6 palette tokens */
+  --bg-canvas: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --ink-primary: #141824;
+  --ink-muted: #5A6478;
+  --accent-spin: #FF3B1F;
+  --accent-trust: #0B875B;
+
+  /* Supporting semantic & structural tokens */
+  --accent-spin-hover: #E02E14;
+  --accent-spin-soft: #FFF1EE;
+  --accent-trust-soft: #ECFDF5;
+  --accent-warn: #D97706;
+  --accent-warn-soft: #FEF3C7;
+  --border-subtle: #E2E6EE;
+  --surface-muted: #EEF1F6;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-spin: var(--accent-spin);
+  --color-spin-hover: var(--accent-spin-hover);
+  --color-spin-soft: var(--accent-spin-soft);
+  --color-trust: var(--accent-trust);
+  --color-trust-soft: var(--accent-trust-soft);
+  --color-warn: var(--accent-warn);
+  --color-warn-soft: var(--accent-warn-soft);
+  --color-line: var(--border-subtle);
+  --color-track: var(--surface-muted);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent-spin-soft);
+  color: var(--accent-spin);
+}
+
+/* Tactile ticket edge utility for booking passes */
+.ticket-divider {
+  background-image: radial-gradient(circle at 0 50%, var(--bg-canvas) 8px, transparent 8.5px),
+    radial-gradient(circle at 100% 50%, var(--bg-canvas) 8px, transparent 8.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
