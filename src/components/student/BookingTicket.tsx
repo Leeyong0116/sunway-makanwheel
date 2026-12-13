@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -28,13 +28,20 @@ function formatMinutesSeconds(totalSec: number): string {
 export function BookingTicket({ booking }: BookingTicketProps) {
   const { vendors, cancelBooking } = useSpinEat();
   const [graceSecondsLeft, setGraceSecondsLeft] = useState(600);
-  const [arriveByLabel, setArriveByLabel] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const vendor = vendors.find((v) => v.id === booking.vendorId);
   const slotMeta =
     MEAL_SLOTS.find((s) => s.id === booking.mealSlot) ?? MEAL_SLOTS[1];
+
+  const arriveByLabel = useMemo(() => {
+    const arriveDate = new Date(booking.arriveBy);
+    return arriveDate.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }, [booking.arriveBy]);
 
   useEffect(() => {
     const updateGrace = () => {
@@ -45,18 +52,13 @@ export function BookingTicket({ booking }: BookingTicketProps) {
       setGraceSecondsLeft(diff);
     };
 
-    const arriveDate = new Date(booking.arriveBy);
-    setArriveByLabel(
-      arriveDate.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    );
-
-    updateGrace();
+    const immediate = window.setTimeout(updateGrace, 0);
     const interval = window.setInterval(updateGrace, 1000);
-    return () => window.clearInterval(interval);
-  }, [booking.graceCancelUntil, booking.arriveBy]);
+    return () => {
+      window.clearTimeout(immediate);
+      window.clearInterval(interval);
+    };
+  }, [booking.graceCancelUntil]);
 
   const discountedEstimate = (
     booking.signaturePriceRm *
