@@ -113,52 +113,62 @@ export function DecisionSheet({
 
       {/* Full-Screen 50/50 Apple Adaptive Split */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-2">
-        {/* Left / Top Band */}
-        <div className="bg-band text-fg px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-hairline">
-          <div className="flex items-center justify-between gap-4 border-b border-hairline pb-4">
-            <span className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-accent tabular-nums">
-              {discountPercent}% off locked
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 font-display font-semibold tracking-tight text-2xl tabular-nums ${
-                timerUrgent ? "text-danger" : "text-fg"
-              }`}
-            >
-              <Clock className="w-5 h-5" />
-              <span>{secondsLeft}s</span>
-            </span>
-          </div>
+        {/* Left / Top Full-Bleed Appetizing Dish Photograph */}
+        <div className="relative min-h-[320px] lg:min-h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-hairline bg-black">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={vendor.imageUrl}
+            alt={`${vendor.signatureDish} at ${vendor.name}`}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30" />
 
-          <div className="space-y-4">
-            <h2
-              id="decision-sheet-title"
-              className="font-display font-semibold tracking-tight text-4xl sm:text-5xl lg:text-6xl leading-[1.04]"
-            >
-              {vendor.name}
-            </h2>
-            <p className="text-sm sm:text-base text-fg-muted max-w-[46ch] leading-relaxed">
-              {vendor.vibeNote}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-hairline pt-4 text-sm text-fg-muted">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 shrink-0 text-fg" />
-              <span className="text-fg">
-                {vendor.area} ({vendor.distanceKm.toFixed(1)} km)
+          <div className="relative z-10 h-full px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8 text-white">
+            <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-4">
+              <span className="font-display font-semibold tracking-tight text-2xl sm:text-3xl text-white tabular-nums">
+                {discountPercent}% off locked
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 font-display font-semibold tracking-tight text-2xl tabular-nums ${
+                  timerUrgent ? "text-[#ff453a]" : "text-white"
+                }`}
+              >
+                <Clock className="w-5 h-5" />
+                <span>{secondsLeft}s</span>
               </span>
             </div>
-            {vendor.campusLandmark && (
+
+            <div className="space-y-4">
+              <h2
+                id="decision-sheet-title"
+                className="font-display font-semibold tracking-tight text-4xl sm:text-5xl lg:text-6xl leading-[1.04] text-white"
+              >
+                {vendor.name}
+              </h2>
+              <p className="text-sm sm:text-base text-white/85 max-w-[46ch] leading-relaxed">
+                {vendor.vibeNote}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm text-white/90">
               <div className="flex items-center gap-2">
-                <Navigation className="w-4 h-4 shrink-0 text-fg" />
-                <span className="text-fg">{vendor.campusLandmark}</span>
+                <MapPin className="w-4 h-4 shrink-0 text-white" />
+                <span>
+                  {vendor.area} ({vendor.distanceKm.toFixed(1)} km)
+                </span>
               </div>
-            )}
+              {vendor.campusLandmark && (
+                <div className="flex items-center gap-2">
+                  <Navigation className="w-4 h-4 shrink-0 text-white" />
+                  <span>{vendor.campusLandmark}</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Right / Bottom Page Band */}
-        <div className="bg-page text-fg px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8">
+        <div className="bg-page bg-texture-dots text-fg px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex flex-col justify-between gap-8">
           <div className="space-y-6">
             {/* Signature Dish & Exact RM Savings */}
             <div className="border-b border-hairline pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">

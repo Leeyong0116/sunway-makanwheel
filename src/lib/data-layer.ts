@@ -4,6 +4,7 @@ import { getDbMode, getPrisma } from "./db";
 import { getMemoryDb } from "./memory-store";
 import { acquireSeatLock, getRedisHealth, releaseSeatLock } from "./redis";
 import {
+  DEFAULT_VENDOR_IMAGE_URL,
   deriveBudgetTier,
   deriveDistanceRing,
   makeQuotas,
@@ -180,6 +181,7 @@ function mapPrismaVendor(v: {
   lat: number;
   lng: number;
   mapsUrl: string;
+  imageUrl?: string | null;
   active: boolean;
   approved: boolean;
   quotas: Array<{
@@ -224,6 +226,7 @@ function mapPrismaVendor(v: {
     vibeNote: v.vibeNote,
     coords: { lat: v.lat, lng: v.lng },
     mapsUrl: v.mapsUrl,
+    imageUrl: v.imageUrl || DEFAULT_VENDOR_IMAGE_URL,
     active: v.active,
     approved: v.approved,
     quotas,
@@ -254,6 +257,7 @@ function formatBookingDTO(
     area: string;
     signatureDish: string;
     signaturePriceRm: number;
+    imageUrl?: string | null;
   },
   student: { name: string; email: string }
 ): Booking {
@@ -263,6 +267,7 @@ function formatBookingDTO(
     vendorId: b.vendorId,
     vendorName: vendor.name,
     vendorArea: vendor.area as SunwayArea,
+    vendorImageUrl: vendor.imageUrl || DEFAULT_VENDOR_IMAGE_URL,
     signatureDish: vendor.signatureDish,
     signaturePriceRm: vendor.signaturePriceRm,
     mealSlot: b.mealSlot as MealSlot,
@@ -679,6 +684,7 @@ export async function getStudentBootstrap(
             area: v?.area ?? "Bandar Sunway",
             signatureDish: v?.signatureDish ?? "Signature Meal",
             signaturePriceRm: v?.signaturePriceRm ?? 15,
+            imageUrl: v?.imageUrl ?? DEFAULT_VENDOR_IMAGE_URL,
           },
           { name: memUser.name, email: memUser.email }
         );
@@ -2070,6 +2076,7 @@ export async function getAdminOverview(): Promise<AdminOverviewResponse> {
           area: v?.area ?? "Bandar Sunway",
           signatureDish: v?.signatureDish ?? "Signature Dish",
           signaturePriceRm: v?.signaturePriceRm ?? 15,
+          imageUrl: v?.imageUrl ?? DEFAULT_VENDOR_IMAGE_URL,
         },
         {
           name: u?.name ?? "Student",
@@ -2151,6 +2158,7 @@ export async function createAdminVendor(
         maxPartySize: input.maxPartySize ?? 6,
         vibeNote: "Verified SpinEat Sunway partner.",
         mapsUrl,
+        imageUrl: input.imageUrl?.trim() || DEFAULT_VENDOR_IMAGE_URL,
         active: input.active ?? true,
         approved: input.approved ?? true,
         quotas: {
@@ -2197,6 +2205,7 @@ export async function createAdminVendor(
     vibeNote: "Verified SpinEat Sunway partner.",
     coords: { lat: 3.067, lng: 101.605 },
     mapsUrl,
+    imageUrl: input.imageUrl?.trim() || DEFAULT_VENDOR_IMAGE_URL,
     active: input.active ?? true,
     approved: input.approved ?? true,
     quotas,

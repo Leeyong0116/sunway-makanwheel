@@ -69,6 +69,7 @@ export interface Vendor {
     lng: number;
   };
   mapsUrl: string;
+  imageUrl?: string;
   active?: boolean;
   approved?: boolean;
   quotas: Record<MealSlot, VendorQuota>;
@@ -78,6 +79,7 @@ export interface VendorDTO extends Vendor {
   cuisine: string;
   budgetTier: BudgetTier;
   distanceRing: DistanceRing;
+  imageUrl: string;
   active: boolean;
   approved: boolean;
 }
@@ -96,6 +98,7 @@ export interface NewVendorInput {
   campusLandmark?: string;
   maxPartySize?: number;
   mapsUrl?: string;
+  imageUrl?: string;
   active?: boolean;
   approved?: boolean;
 }
@@ -141,6 +144,7 @@ export interface Booking {
   vendorId: string;
   vendorName: string;
   vendorArea: SunwayArea;
+  vendorImageUrl?: string;
   signatureDish: string;
   signaturePriceRm: number;
   mealSlot: MealSlot;

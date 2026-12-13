@@ -44,7 +44,7 @@ export function AuditLogBand({
   return (
     <section
       aria-label="Audit log feed"
-      className="w-full min-w-0 overflow-x-hidden bg-band text-fg"
+      className="w-full min-w-0 overflow-x-hidden bg-band bg-texture-grid text-fg"
     >
       <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 py-14">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-hairline">

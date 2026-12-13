@@ -180,7 +180,7 @@ export function VendorGovernanceBand({
   return (
     <section
       aria-label="Vendor governance"
-      className="w-full min-w-0 overflow-x-hidden bg-band text-fg border-b border-hairline"
+      className="w-full min-w-0 overflow-x-hidden bg-band bg-texture-grid text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 py-14">
         {/* Section Header & Dropdown Filter Bar */}
@@ -475,10 +475,23 @@ export function VendorGovernanceBand({
                       className="hover:bg-band-alt transition-colors"
                     >
                       <td className="py-4 pr-4 align-top">
-                        <p className="font-medium text-fg">{vendor.name}</p>
-                        <p className="text-xs text-fg-muted mt-0.5">
-                          {vendor.signatureDish}
-                        </p>
+                        <div className="flex items-start gap-3">
+                          {vendor.imageUrl && (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={vendor.imageUrl}
+                              alt={vendor.signatureDish}
+                              loading="lazy"
+                              className="w-9 h-9 object-cover border border-hairline shrink-0 bg-page"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-medium text-fg">{vendor.name}</p>
+                            <p className="text-xs text-fg-muted mt-0.5">
+                              {vendor.signatureDish}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-4 px-4 align-top whitespace-nowrap">
                         <p className="text-fg">{vendor.area}</p>

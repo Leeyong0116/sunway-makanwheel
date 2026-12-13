@@ -31,21 +31,31 @@ export function VendorHeader({
   return (
     <section
       aria-label="Vendor overview"
-      className="w-full min-w-0 overflow-x-hidden bg-page text-fg border-b border-hairline"
+      className="w-full min-w-0 overflow-x-hidden bg-page bg-texture-dots text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-          <div className="min-w-0">
-            <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl text-fg leading-[1.08]">
-              {vendor.name}
-            </h1>
-            <p className="mt-3 text-sm text-fg-muted flex flex-wrap items-center gap-x-5 gap-y-1">
-              <span className="text-fg font-medium">{vendor.area}</span>
-              <span>{vendor.campusLandmark}</span>
-              <span>
-                {vendor.signatureDish} (RM {vendor.signaturePriceRm.toFixed(2)})
-              </span>
-            </p>
+          <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+            {vendor.imageUrl && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={vendor.imageUrl}
+                alt={`${vendor.name} — ${vendor.signatureDish}`}
+                className="w-16 h-16 sm:w-24 sm:h-24 object-cover rounded-none border border-hairline shrink-0"
+              />
+            )}
+            <div className="min-w-0">
+              <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl text-fg leading-[1.08]">
+                {vendor.name}
+              </h1>
+              <p className="mt-2.5 text-sm text-fg-muted flex flex-wrap items-center gap-x-5 gap-y-1">
+                <span className="text-fg font-medium">{vendor.area}</span>
+                <span>{vendor.campusLandmark}</span>
+                <span>
+                  {vendor.signatureDish} (RM {vendor.signaturePriceRm.toFixed(2)})
+                </span>
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">

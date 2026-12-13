@@ -13,6 +13,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { DEFAULT_VENDOR_IMAGE_URL } from "@/lib/vendors";
 import type { Booking, VendorDTO } from "@/lib/types";
 import { MEAL_SLOT_OPTIONS } from "./ModeAndFiltersBar";
 
@@ -112,17 +113,27 @@ export function BookingTicket({
     window.setTimeout(() => setCopiedWhatsapp(false), 2200);
   };
 
+  const heroImageUrl =
+    booking.vendorImageUrl ?? vendor?.imageUrl ?? DEFAULT_VENDOR_IMAGE_URL;
+
   return (
     <section
       aria-label="Active booking pass"
-      className="w-full bg-page text-fg border-b border-hairline"
+      className="w-full bg-page bg-texture-dots text-fg border-b border-hairline"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left Column: Booking Details & Controls */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="flex items-center justify-between gap-4 border-b border-hairline pb-4">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-ok">
-              <CheckCircle2 className="w-4 h-4" />
+      {/* Full-Bleed Dish Photography Header Banner */}
+      <div className="relative w-full h-44 sm:h-56 overflow-hidden border-b border-hairline bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={heroImageUrl}
+          alt={`${booking.signatureDish} at ${booking.vendorName}`}
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+        <div className="absolute inset-0 max-w-[1200px] mx-auto px-5 sm:px-8 py-5 flex flex-col justify-between text-white">
+          <div className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-white">
+              <CheckCircle2 className="w-4 h-4 text-[#30d158]" />
               <span>Table locked</span>
             </span>
             <span className="px-3 py-1 bg-accent text-white font-display font-semibold text-sm tabular-nums rounded-[4px]">
@@ -130,15 +141,21 @@ export function BookingTicket({
             </span>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl leading-[1.06]">
+          <div className="space-y-1">
+            <h1 className="font-display font-semibold tracking-tight text-3xl sm:text-5xl leading-[1.06] text-white">
               {booking.vendorName}
             </h1>
-            <p className="text-sm text-fg-muted flex items-center gap-1.5">
+            <p className="text-sm text-white/85 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 shrink-0" />
               <span>{booking.vendorArea}</span>
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Left Column: Booking Details & Controls */}
+        <div className="lg:col-span-7 space-y-6">
 
           {/* Hairline Spec Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-b border-hairline">

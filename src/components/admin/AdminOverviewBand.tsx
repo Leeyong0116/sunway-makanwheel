@@ -23,7 +23,7 @@ export function AdminOverviewBand({
   return (
     <section
       aria-label="Platform overview and system health"
-      className="w-full min-w-0 overflow-x-hidden bg-page text-fg border-b border-hairline"
+      className="w-full min-w-0 overflow-x-hidden bg-page bg-texture-dots text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] min-w-0 mx-auto px-5 sm:px-8 pt-12 pb-10">
         {/* Top Title + System Health Inline Strip */}

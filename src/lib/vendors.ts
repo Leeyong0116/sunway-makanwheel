@@ -7,6 +7,12 @@ import type {
   VendorQuota,
 } from "./types";
 
+export const HERO_DINING_IMAGE_URL =
+  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80";
+
+export const DEFAULT_VENDOR_IMAGE_URL =
+  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80";
+
 export const MEAL_SLOTS: MealSlotMeta[] = [
   {
     id: "breakfast",
@@ -112,6 +118,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Fast counter seating right opposite Sunway Medical BRT.",
     coords: { lat: 3.0652, lng: 101.6085 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0652,101.6085",
+    imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -142,6 +149,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Crispy spiced fried chicken with smoky house sambal.",
     coords: { lat: 3.0681, lng: 101.6019 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0681,101.6019",
+    imageUrl: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -173,6 +181,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Springy handmade noodles and punchy dried-chili flakes.",
     coords: { lat: 3.0674, lng: 101.6025 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0674,101.6025",
+    imageUrl: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -203,6 +212,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Bright sunlit window stools, ideal for solo study lunches.",
     coords: { lat: 3.0656, lng: 101.6091 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0656,101.6091",
+    imageUrl: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -233,6 +243,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Quick Korean comfort bowls two minutes from Sunway Pyramid.",
     coords: { lat: 3.0706, lng: 101.6054 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0706,101.6054",
+    imageUrl: "https://images.unsplash.com/photo-1580651315530-69c8e0026377?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -263,6 +274,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Classic Sunway mamak anchor for post-assignment supper runs.",
     coords: { lat: 3.0695, lng: 101.6098 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0695,101.6098",
+    imageUrl: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -294,6 +306,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Counter-bar Japanese curry bowls right inside Pyramid LG2.",
     coords: { lat: 3.0732, lng: 101.6075 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0732,101.6075",
+    imageUrl: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -323,6 +336,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Generous refillable greens, rasam, and crispy papadam.",
     coords: { lat: 3.0648, lng: 101.6079 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0648,101.6079",
+    imageUrl: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -353,6 +367,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Smoky high-flame fried rice, legendary SS15 student staple.",
     coords: { lat: 3.0766, lng: 101.5889 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0766,101.5889",
+    imageUrl: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -382,6 +397,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Fresh lime-cilantro bowls opposite INTI Subang.",
     coords: { lat: 3.0751, lng: 101.5867 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0751,101.5867",
+    imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -412,6 +428,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Solo booth counters with creamy slow-simmered chicken broth.",
     coords: { lat: 3.0778, lng: 101.5882 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0778,101.5882",
+    imageUrl: "https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -442,6 +459,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Fiery holy basil stir-fry served in under 6 minutes.",
     coords: { lat: 3.0785, lng: 101.5895 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0785,101.5895",
+    imageUrl: "https://images.unsplash.com/photo-1559314809-0d155014e29e?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -472,6 +490,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Quiet Japanese tea cafe built for afternoon tea breaks.",
     coords: { lat: 3.0761, lng: 101.5874 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0761,101.5874",
+    imageUrl: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -502,6 +521,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Open-air supper hotspot for post-exam squad runs.",
     coords: { lat: 3.0489, lng: 101.5852 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0489,101.5852",
+    imageUrl: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({
@@ -532,6 +552,7 @@ export const INITIAL_VENDORS: VendorDTO[] = [
     vibeNote: "Worth the short drive for rich mixed-curry nasi kandar.",
     coords: { lat: 3.0462, lng: 101.5878 },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=3.0462,101.5878",
+    imageUrl: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=900&q=80",
     active: true,
     approved: true,
     quotas: makeQuotas({

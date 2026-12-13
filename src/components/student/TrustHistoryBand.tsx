@@ -41,7 +41,7 @@ export function TrustHistoryBand({
   return (
     <section
       aria-label="Trust score, savings passport, and history"
-      className="w-full min-w-0 overflow-x-hidden bg-band text-fg border-t border-hairline"
+      className="w-full min-w-0 overflow-x-hidden bg-band bg-texture-grid text-fg border-t border-hairline"
     >
       {/* Horizontal Architectural KPI Strip */}
       <div className="border-b border-hairline">

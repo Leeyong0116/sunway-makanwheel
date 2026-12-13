@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { INITIAL_VENDORS } from "@/lib/vendors";
 import type {
   EtaMinutes,
   MealSlot,
@@ -276,10 +277,12 @@ export default function StudentHomePage() {
 
   // Unauthenticated Full-Screen Apple Light-First / Dark-Adaptive Landing Stage
   if (unauthenticated || !bootstrap) {
+    const featuredSpots = INITIAL_VENDORS.slice(0, 6);
+
     return (
       <div className="w-full">
-        <section className="w-full bg-page text-fg min-h-[calc(100vh-3.5rem)] flex flex-col justify-between border-b border-hairline">
-          <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-16 sm:py-24 flex-1 flex flex-col justify-center">
+        <section className="w-full bg-page bg-texture-stage text-fg min-h-[calc(100vh-3.5rem)] flex flex-col justify-between border-b border-hairline">
+          <div className="max-w-[1200px] w-full mx-auto px-5 sm:px-8 py-14 sm:py-20 flex-1 flex flex-col justify-center">
             <h1 className="font-display font-semibold tracking-tight text-5xl sm:text-7xl lg:text-8xl leading-[1.02] max-w-[14ch]">
               Spin for dinner. Lock 20% off in Sunway.
             </h1>
@@ -289,7 +292,7 @@ export default function StudentHomePage() {
               your QR code at the counter.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 mt-10">
+            <div className="flex flex-wrap items-center gap-3 mt-9">
               <Link
                 href="/login"
                 className="px-7 py-4 bg-accent hover:bg-accent-hover text-white font-medium text-base rounded-[4px] transition-colors"
@@ -305,8 +308,37 @@ export default function StudentHomePage() {
             </div>
           </div>
 
+          {/* Full-Bleed Sunway Dish Photography Strip */}
+          <div
+            aria-label="Featured Bandar Sunway dishes"
+            className="w-full border-t border-hairline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+          >
+            {featuredSpots.map((spot) => (
+              <div
+                key={spot.id}
+                className="relative aspect-[4/3] w-full overflow-hidden border-r border-b lg:border-b-0 border-hairline last:border-r-0 bg-band"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={spot.imageUrl}
+                  alt={`${spot.signatureDish} at ${spot.name}`}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-3 text-white">
+                  <p className="text-xs font-semibold leading-tight truncate">
+                    {spot.name}
+                  </p>
+                  <p className="text-[11px] text-white/80 truncate mt-0.5">
+                    {spot.signatureDish}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
           {/* 3-Column Apple Band Mechanics Strip */}
-          <div className="w-full bg-band text-fg border-t border-hairline">
+          <div className="w-full bg-band bg-texture-grid text-fg border-t border-hairline">
             <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3">
               <div className="py-8 md:pr-8 border-b md:border-b-0 md:border-r border-hairline">
                 <p className="font-display font-semibold tracking-tight text-2xl sm:text-3xl">

@@ -172,7 +172,7 @@ export function CheckInPanel({ vendorId, onCheckIn }: CheckInPanelProps) {
   return (
     <section
       aria-label="Arrival check-in bar"
-      className="w-full min-w-0 overflow-x-hidden bg-band text-fg border-b border-hairline"
+      className="w-full min-w-0 overflow-x-hidden bg-band bg-texture-grid text-fg border-b border-hairline"
     >
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-7">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">

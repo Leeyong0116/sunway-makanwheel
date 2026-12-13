@@ -296,12 +296,16 @@ export function SpinWheel({
   const radius = 152;
   const attemptNumber = Math.min(session.attemptsUsed + 1, 3);
 
+  const poolPreviewVendors = eligibleVendors.slice(0, 6);
+  const effectivePreviewDiscount = nextDiscount ?? 5;
+
   return (
     <section
       aria-label="SpinEat Sunway spin wheel stage"
-      className="w-full bg-page text-fg min-h-[calc(100vh-8.5rem)] flex flex-col justify-center py-8 sm:py-10"
+      className="w-full bg-page bg-texture-stage text-fg"
     >
-      <div className="max-w-[680px] w-full mx-auto px-5 flex flex-col items-center text-center">
+      <div className="min-h-[calc(100vh-14rem)] flex flex-col justify-center py-8 sm:py-10">
+        <div className="max-w-[680px] w-full mx-auto px-5 flex flex-col items-center text-center">
         {/* Top Row: Hairline Discount Ladder + Sound Toggle */}
         <div className="w-full max-w-[420px] flex items-stretch border border-hairline mb-7">
           {discountLadder.map((pct, idx) => {
@@ -669,7 +673,62 @@ export function SpinWheel({
             </>
           )}
         </div>
+        </div>
       </div>
+
+      {/* Full-Bleed In This Pool Dish Photo Strip */}
+      {poolPreviewVendors.length > 0 && (
+        <div
+          aria-label="Restaurants in this spin pool"
+          className="w-full border-t border-hairline bg-band bg-texture-grid"
+        >
+          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-2 border-b border-hairline">
+            <p className="text-xs font-medium text-fg">
+              In this {slotLabel} pool
+            </p>
+            <p className="text-xs text-fg-muted tabular-nums">
+              Showing {poolPreviewVendors.length} of {eligibleVendors.length}{" "}
+              {eligibleVendors.length === 1 ? "spot" : "spots"}
+            </p>
+          </div>
+          <div className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+            {poolPreviewVendors.map((v) => {
+              const estPrice = (
+                v.signaturePriceRm *
+                (1 - effectivePreviewDiscount / 100)
+              ).toFixed(2);
+              return (
+                <div
+                  key={v.id}
+                  className="relative aspect-[4/3] w-full overflow-hidden border-r border-b lg:border-b-0 border-hairline last:border-r-0 bg-page"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={v.imageUrl}
+                    alt={`${v.signatureDish} at ${v.name}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-3 text-left text-white">
+                    <p className="text-xs font-semibold leading-tight truncate">
+                      {v.name}
+                    </p>
+                    <p className="text-[11px] text-white/80 truncate mt-0.5">
+                      {v.signatureDish}
+                    </p>
+                    <p className="text-[11px] font-semibold text-white tabular-nums mt-1">
+                      RM {estPrice}{" "}
+                      <span className="font-normal text-white/65 line-through ml-1">
+                        RM {v.signaturePriceRm.toFixed(0)}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

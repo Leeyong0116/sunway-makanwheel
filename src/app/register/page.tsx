@@ -65,37 +65,50 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.25rem)] w-full grid lg:grid-cols-2">
-      {/* Left: Full-bleed Apple Light Grey / Dark Slate Band */}
-      <section className="bg-band text-fg px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-hairline">
-        <div>
+      {/* Left: Full-bleed Editorial Dining Atmosphere Band */}
+      <section className="relative overflow-hidden bg-[#1d1d1f] text-white px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-hairline">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80"
+          alt="Lively cafe and restaurant interior in Bandar Sunway"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/80"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 hover:text-white hover:underline underline-offset-4"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </Link>
         </div>
 
-        <div className="my-12 lg:my-0 max-w-lg">
-          <div className="w-10 h-0.5 bg-accent mb-6" aria-hidden="true" />
-          <h1 className="font-display font-semibold text-4xl sm:text-5xl leading-[1.08] tracking-tight text-fg">
+        <div className="relative z-10 my-12 lg:my-0 max-w-lg">
+          <div className="w-10 h-0.5 bg-[#2997ff] mb-6" aria-hidden="true" />
+          <h1 className="font-display font-semibold text-4xl sm:text-5xl leading-[1.08] tracking-tight text-white">
             One account. Every meal slot in Bandar Sunway.
           </h1>
-          <p className="mt-5 text-sm sm:text-base text-fg-muted leading-relaxed max-w-md">
+          <p className="mt-5 text-sm sm:text-base text-white/80 leading-relaxed max-w-md">
             Students start at 100 Trust Score with full 20% first-spin access.
             Vendors fill quiet seats without discounting peak hours.
           </p>
         </div>
 
-        <div className="pt-6 border-t border-hairline flex items-center justify-between text-xs text-fg-muted">
+        <div className="relative z-10 pt-6 border-t border-white/20 flex items-center justify-between text-xs text-white/75">
           <span>Verified campus access</span>
-          <span className="text-ok font-medium tabular-nums">Trust 100</span>
+          <span className="text-[#30d158] font-medium tabular-nums">
+            Trust 100
+          </span>
         </div>
       </section>
 
-      {/* Right: Full-bleed Pure White / Pure Black Form Band */}
-      <section className="bg-page text-fg px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
+      {/* Right: Full-bleed Pure White / Pure Black Textured Form Band */}
+      <section className="bg-page bg-texture-dots text-fg px-6 py-10 sm:px-14 sm:py-16 flex flex-col justify-center">
         <div className="w-full max-w-sm mx-auto">
           <h2 className="font-display font-semibold text-3xl sm:text-4xl tracking-tight text-fg">
             Create account
